@@ -1,0 +1,33 @@
+
+# Dependencias locales
+node_modules/
+**/node_modules/
+
+# Credenciales
+.env
+.env.*
+**/.env
+**/.env.*
+
+# Git
+.git/
+.gitignore
+
+# Editores
+.vscode/
+.idea/
+
+# Logs
+*.log
+npm-debug.log*
+
+# Pruebas y documentación
+tests/
+docs/
+coverage/
+
+# Archivos temporales
+*.tmp
+*.bak
+.DS_Store
+Thumbs.db
