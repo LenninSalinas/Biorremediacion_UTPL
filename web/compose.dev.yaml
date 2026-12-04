@@ -1,0 +1,12 @@
+services:
+  web:
+    command: ["node", "--watch", "server.js"]
+
+    environment:
+      NODE_ENV: development
+
+    volumes:
+      - ./server.js:/app/server.js:ro
+      - ./src:/app/src:ro
+      - ./public:/app/public:ro
+      - ./tests:/app/tests:ro

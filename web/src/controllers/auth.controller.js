@@ -1,0 +1,91 @@
+const { API_URL, AUTH_TOKEN } = require('../config/env');
+const { validateLogin } = require('../validators/auth.validator');
+const { login } = require('../services/auth.service');
+
+/**
+ * Controlador de autenticación institucional
+ * Gestiona las peticiones y respuestas HTTP del login
+ */
+async function loginController(req, res) {
+
+    // Validar los datos recibidos.
+    if (!validateLogin(req.body)) {
+        return res.status(400).json({
+            errorMessage: "Datos de inicio de sesión inválidos."
+        });
+    }
+
+    const { username, password } = req.body;
+
+    // Verificar la configuración institucional.
+    if (!API_URL || !AUTH_TOKEN) {
+        console.error(
+            "Faltan las variables de entorno API_URL o AUTH_TOKEN."
+        );
+
+        return res.status(500).json({
+            errorMessage: "Error de configuración del servidor."
+        });
+    }
+
+    try {
+        // Delegar la autenticación al servicio.
+        const result = await login(username, password);
+
+        if (!result.success) {
+
+            switch (result.reason) {
+
+                case 'SERVICE_UNAVAILABLE':
+                    return res.status(503).json({
+                        errorMessage: "Servicio de autenticación no disponible."
+                    });
+
+                case 'INVALID_CREDENTIALS':
+                    return res.status(401).json({
+                        errorMessage: "Correo o contraseña incorrectos."
+                    });
+
+                case 'INVALID_RESPONSE':
+                    return res.status(502).json({
+                        errorMessage: "Respuesta inválida del servicio institucional."
+                    });
+
+                default:
+                    return res.status(500).json({
+                        errorMessage: "Error interno del servidor."
+                    });
+            }
+        }
+
+        // Evitar almacenar información del login en caché
+        res.setHeader('Cache-Control', 'no-store');
+
+        // Autenticación exitosa
+        return res.status(200).json(result.user);
+
+    } catch (error) {
+
+        if (
+            error.name === 'TimeoutError' ||
+            error.name === 'AbortError'
+        ) {
+            return res.status(504).json({
+                errorMessage: "El servicio de autenticación tardó demasiado en responder."
+            });
+        }
+
+        console.error(
+            "Error en la comunicación con la API UTPL:",
+            error.name
+        );
+
+        return res.status(502).json({
+            errorMessage: "Error de conexión interna."
+        });
+    }
+}
+
+module.exports = {
+    loginController
+};

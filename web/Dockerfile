@@ -1,4 +1,3 @@
-
 # Imagen oficial de Node.js
 FROM node:24-bookworm-slim
 
@@ -14,6 +13,7 @@ RUN npm ci --omit=dev
 # Copiar la aplicación actual
 COPY --chown=node:node server.js ./
 COPY --chown=node:node public/ ./public/
+COPY --chown=node:node src/ ./src/
 
 # Ejecutar con un usuario sin privilegios
 USER node
