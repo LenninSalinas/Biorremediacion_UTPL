@@ -1,0 +1,24 @@
+
+name: biorremediacion
+
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    container_name: biorremediacion-web
+
+    ports:
+      - "127.0.0.1:3000:3000"
+
+    env_file:
+      - .env
+
+    environment:
+      NODE_ENV: development
+      PORT: "3000"
+
+    restart: unless-stopped
+
+    init: true
