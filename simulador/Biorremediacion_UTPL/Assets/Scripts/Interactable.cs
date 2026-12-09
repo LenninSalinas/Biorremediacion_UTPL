@@ -1,11 +1,6 @@
 using System;
 using UnityEngine;
 
-/// <summary>
-/// Identity and physical state of an object the player can pick up.
-/// Centralizes how it is held and released so the hands and the telescopic grabber
-/// apply the same rules, and the object always goes back to its ORIGINAL state.
-/// </summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(InteractableHighlight))]
 public class Interactable : MonoBehaviour
@@ -15,7 +10,7 @@ public class Interactable : MonoBehaviour
     private const string GripPointName = "grip_point";
 
     [SerializeField] private InteractableType type;
-    [Tooltip("Extra local offset while held (e.g. the old 'Offset Oxigeno' of the O2 probe).")]
+    [Tooltip("Desplazamiento local extra mientras se sostiene (p. ej. el antiguo 'Offset Oxigeno' de la sonda de O2).")]
     [SerializeField] private Vector3 holdOffset;
 
     public event Action<Interactable> Held;
@@ -27,7 +22,7 @@ public class Interactable : MonoBehaviour
     public Vector3 OriginalLocalPosition => originalLocalPosition;
     public Quaternion OriginalLocalRotation => originalLocalRotation;
 
-    // Captured only once and never overwritten, so repeated cycles cannot accumulate deformation.
+    // Se captura una sola vez y nunca se sobrescribe, así los ciclos repetidos no acumulan deformación.
     private Transform originalParent;
     private Vector3 originalLocalPosition;
     private Quaternion originalLocalRotation;
@@ -51,7 +46,6 @@ public class Interactable : MonoBehaviour
         CaptureOriginalState();
     }
 
-    /// <summary>Attaches the object to an anchor (a hand or the grabber tip).</summary>
     public void Hold(Transform anchor, ColliderMode colliderMode, float scaleMultiplier = 1f)
     {
         if (IsHeld || anchor == null) return;
@@ -62,7 +56,7 @@ public class Interactable : MonoBehaviour
         Transform t = transform;
         t.SetParent(anchor, false);
         t.localScale = originalLocalScale * scaleMultiplier;
-        // Same formula as the previous code, so already tuned grip points keep working.
+        // Misma fórmula que el código anterior, así los grip points ya ajustados siguen funcionando.
         t.localRotation = gripPoint != null ? Quaternion.Inverse(gripPoint.localRotation) : Quaternion.identity;
         t.localPosition = (gripPoint != null ? -gripPoint.localPosition : Vector3.zero) + holdOffset;
 
@@ -70,7 +64,6 @@ public class Interactable : MonoBehaviour
         Held?.Invoke(this);
     }
 
-    /// <summary>Drops the object where it is, with its original size and physics.</summary>
     public void Release()
     {
         if (!IsHeld) return;
@@ -85,13 +78,22 @@ public class Interactable : MonoBehaviour
         Released?.Invoke(this);
     }
 
-    /// <summary>Freezes physics so the object can be moved by code (return animation).</summary>
+    // True cuando nada lo mueve: sin Rigidbody, cinemático, dormido o prácticamente quieto.
+    public bool IsSettled =>
+        body == null
+        || body.isKinematic
+        || body.IsSleeping()
+        || (body.linearVelocity.sqrMagnitude < 0.0004f && body.angularVelocity.sqrMagnitude < 0.01f);
+
     public void PrepareForReturn()
     {
-        if (!IsHeld) FreezePhysics();
+        if (IsHeld) return;
+        FreezePhysics();
+        // Como trigger atraviesa las demás herramientas y al jugador sin empujarlos mientras regresa,
+        // y WaterProbe sigue recibiendo OnTriggerExit al salir del agua.
+        ApplyColliderMode(ColliderMode.Trigger);
     }
 
-    /// <summary>Puts the object back exactly as it was when the scene started.</summary>
     public void ResetToOriginalPose()
     {
         if (IsHeld) return;

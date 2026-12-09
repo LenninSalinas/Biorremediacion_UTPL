@@ -1,16 +1,11 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-/// <summary>
-/// Tints the object's materials while the player is aiming at it.
-/// Uses MaterialPropertyBlock: no material copies are created and it does not rely on
-/// shader variants that URP strips from WebGL builds (such as _EMISSION).
-/// </summary>
 [DisallowMultipleComponent]
 public class InteractableHighlight : MonoBehaviour
 {
     private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor"); // URP Lit/Unlit
-    private static readonly int ColorId = Shader.PropertyToID("_Color");     // legacy shaders
+    private static readonly int ColorId = Shader.PropertyToID("_Color");     // shaders antiguos (legacy)
 
     [SerializeField] private Color highlightColor = new Color(0.3f, 1f, 0.3f);
     [SerializeField, Range(0f, 1f)] private float intensity = 0.6f;

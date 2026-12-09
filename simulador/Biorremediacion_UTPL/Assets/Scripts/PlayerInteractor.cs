@@ -3,15 +3,10 @@ using UnityEngine;
 using UnityEngine.Serialization;
 using UnityEngine.UI;
 
-/// <summary>
-/// Player interaction: aiming, highlighting, equipping gloves, holding and releasing tools,
-/// and operating the telescopic grabber. It is the only script that reads mouse input
-/// for interaction, so all the rules live in one place.
-/// </summary>
 public class PlayerInteractor : MonoBehaviour
 {
-    private const int GrabButton = 0;    // left click
-    private const int ProbeButton = 1;   // right click
+    private const int GrabButton = 0;    // clic izquierdo
+    private const int ProbeButton = 1;   // clic derecho
     private static readonly Vector3 ScreenCenter = new Vector3(0.5f, 0.5f, 0f);
     private static readonly Color DefaultCrosshairColor = Color.white;
     private static readonly Color ActiveCrosshairColor = Color.green;
@@ -39,15 +34,22 @@ public class PlayerInteractor : MonoBehaviour
     private Interactable heldLeft;
     private Interactable heldRight;
     private TelescopicGrabber equippedGrabber;
-    private Interactable currentTarget;        // highlighted object under the crosshair
-    private GameObject objectUnderCrosshair;   // anything under the crosshair (for the info panel)
+    private Interactable currentTarget;
+    private GameObject objectUnderCrosshair;
     private bool hasLeftGlove;
     private bool hasRightGlove;
     private int raycastMask;
 
+    private string shownInstruction;
+
     private bool HasBothGloves => hasLeftGlove && hasRightGlove;
 
-    // ───────────────────────── Lifecycle ─────────────────────────
+    private ProcedureStep CurrentStep => GrabSequence.GetCurrentStep(
+        HasBothGloves,
+        TypeOf(heldLeft),
+        TypeOf(heldRight),
+        equippedGrabber != null && equippedGrabber.HasProbe);
+
 
     private void Awake()
     {
@@ -66,14 +68,15 @@ public class PlayerInteractor : MonoBehaviour
 
     private void Update()
     {
-        if (HandleInfoPanel()) return;   // no interaction while the panel is open
+        UpdateStepInstruction();
+        if (HandleInfoPanel()) return;   // sin interacción mientras el panel está abierto
 
         UpdateTarget();
         if (Input.GetMouseButtonDown(GrabButton)) OnGrabPressed();
         if (Input.GetMouseButtonDown(ProbeButton)) OnProbePressed();
     }
 
-    // ───────────────────────── Aiming and highlighting ─────────────────────────
+    // ───────────────────────── Apuntado y resaltado ─────────────────────────
 
     private void UpdateTarget()
     {
@@ -96,8 +99,8 @@ public class PlayerInteractor : MonoBehaviour
     private bool IsInteractable(Interactable candidate, float distance)
     {
         if (candidate.IsHeld) return false;
+        if (!GrabSequence.Allows(CurrentStep, candidate.Type)) return false;
         if (candidate.Type.IsGlove()) return true;
-        if (!HasBothGloves) return false;
 
         if (candidate.Type == InteractableType.Probe)
         {
@@ -124,7 +127,7 @@ public class PlayerInteractor : MonoBehaviour
     private static InteractableType? TypeOf(Interactable interactable) =>
         interactable != null ? interactable.Type : (InteractableType?)null;
 
-    // ───────────────────────── Left click: hold / release ─────────────────────────
+    // ───────────────────────── Clic izquierdo: agarrar / soltar ─────────────────────────
 
     private void OnGrabPressed()
     {
@@ -141,7 +144,7 @@ public class PlayerInteractor : MonoBehaviour
                 EquipGlove(currentTarget);
                 break;
             case InteractableType.Probe:
-                break;   // probes attach with right click; left click must not drop the grabber
+                break;   // las sondas se acoplan con clic derecho; el clic izquierdo no debe soltar el agarrador
             default:
                 HoldObject(currentTarget);
                 break;
@@ -180,7 +183,7 @@ public class PlayerInteractor : MonoBehaviour
     {
         if (equippedGrabber != null)
         {
-            equippedGrabber.ReleaseProbe();   // the probe never stays stuck to a dropped grabber
+            equippedGrabber.ReleaseProbe();   // la sonda nunca se queda pegada a un agarrador soltado
             equippedGrabber = null;
         }
         heldRight.Release();
@@ -193,7 +196,7 @@ public class PlayerInteractor : MonoBehaviour
         heldLeft = null;
     }
 
-    // ───────────────────────── Right click: probe ─────────────────────────
+    // ───────────────────────── Clic derecho: sonda ─────────────────────────
 
     private void OnProbePressed()
     {
@@ -211,7 +214,7 @@ public class PlayerInteractor : MonoBehaviour
         }
     }
 
-    // ───────────────────────── Gloves ─────────────────────────
+    // ───────────────────────── Guantes ─────────────────────────
 
     private void EquipGlove(Interactable glove)
     {
@@ -237,9 +240,9 @@ public class PlayerInteractor : MonoBehaviour
         hasRightGlove = false;
     }
 
-    // ───────────────────────── Info panel and hint ─────────────────────────
+    // ───────────────────────── Panel de información y pista ─────────────────────────
 
-    /// <returns>True if the info panel is open (or was just opened).</returns>
+    // Devuelve true si el panel de información está abierto (o se acaba de abrir).
     private bool HandleInfoPanel()
     {
         HUDController hud = HUDController.Instance;
@@ -268,6 +271,18 @@ public class PlayerInteractor : MonoBehaviour
             }
         }
         return false;
+    }
+
+    private void UpdateStepInstruction()
+    {
+        HUDController hud = HUDController.Instance;
+        if (hud == null) return;
+
+        string instruction = GrabSequence.GetInstruction(CurrentStep, heldLeft != null);
+        if (instruction == shownInstruction) return;
+
+        shownInstruction = instruction;
+        hud.ShowStep(instruction);
     }
 
     private void UpdateHint()

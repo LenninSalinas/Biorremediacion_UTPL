@@ -1,19 +1,25 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Serialization;
 
-/// <summary>
-/// Water probe: when it enters a WaterZone it sends a sample to the multiparameter
-/// screen, and clears its own reading when it leaves the water.
-/// </summary>
 [DisallowMultipleComponent]
 public class WaterProbe : MonoBehaviour
 {
     [Header("Probe")]
     [SerializeField] private ProbeType probeType;
 
+    [Tooltip("Segundos entre lecturas mientras la sonda permanece en el agua.")]
+    [SerializeField, Min(0.1f)] private float sampleInterval = 1f;
+
     [Header("References")]
     [FormerlySerializedAs("pantallaMultiparametro")]
     [SerializeField] private MultiparameterScreen screen;
+
+    // Todos los colliders de agua que toca la sonda: un conjunto, así una entrada repetida nunca cuenta dos veces.
+    private readonly HashSet<Collider> waterColliders = new HashSet<Collider>();
+    private readonly List<Collider> staleColliders = new List<Collider>();
+    private WaterZone currentZone;
+    private float timeUntilNextSample;
 
     public ProbeType Type => probeType;
 
@@ -23,15 +29,78 @@ public class WaterProbe : MonoBehaviour
             Debug.LogWarning($"{name}: no MultiparameterScreen assigned, readings will not be shown.", this);
     }
 
+    private void OnDisable()
+    {
+        waterColliders.Clear();
+        currentZone = null;
+        ClearReading();
+    }
+
+    private void Update()
+    {
+        if (currentZone == null) return;
+
+        RemoveStaleColliders();
+        if (currentZone == null) return;
+
+        // Time.deltaTime es 0 mientras el juego está en pausa (timeScale = 0), así que las lecturas también se pausan.
+        timeUntilNextSample -= Time.deltaTime;
+        if (timeUntilNextSample <= 0f) TakeSample();
+    }
+
     private void OnTriggerEnter(Collider other)
     {
-        if (screen == null || !other.TryGetComponent(out WaterZone zone)) return;
-        screen.ShowReading(probeType, zone.Sample(probeType));
+        if (!other.TryGetComponent(out WaterZone zone)) return;
+
+        waterColliders.Add(other);
+        currentZone = zone;
+        TakeSample();
     }
 
     private void OnTriggerExit(Collider other)
     {
-        if (screen == null || !other.TryGetComponent(out WaterZone _)) return;
-        screen.ClearReading(probeType);
+        if (!waterColliders.Remove(other)) return;
+        RefreshCurrentZone();
+    }
+
+    private void TakeSample()
+    {
+        timeUntilNextSample = sampleInterval;
+        if (screen != null) screen.ShowReading(probeType, currentZone.Sample(probeType));
+    }
+
+    private void ClearReading()
+    {
+        if (screen != null) screen.ClearReading(probeType);
+    }
+
+    // Un collider que se destruye o desactiva con la sonda dentro nunca envía OnTriggerExit.
+    private void RemoveStaleColliders()
+    {
+        staleColliders.Clear();
+        foreach (Collider col in waterColliders)
+        {
+            if (col == null || !col.enabled || !col.gameObject.activeInHierarchy)
+                staleColliders.Add(col);
+        }
+        if (staleColliders.Count == 0) return;
+
+        foreach (Collider col in staleColliders) waterColliders.Remove(col);
+        RefreshCurrentZone();
+    }
+
+    private void RefreshCurrentZone()
+    {
+        currentZone = null;
+        foreach (Collider col in waterColliders)
+        {
+            if (col != null && col.TryGetComponent(out WaterZone zone))
+            {
+                currentZone = zone;
+                break;
+            }
+        }
+
+        if (currentZone == null) ClearReading();
     }
 }

@@ -4,7 +4,6 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.Serialization;
 
-/// <summary>Multiparameter display: shows the latest reading for each probe type.</summary>
 [DisallowMultipleComponent]
 public class MultiparameterScreen : MonoBehaviour
 {
@@ -52,7 +51,6 @@ public class MultiparameterScreen : MonoBehaviour
         _ => type.ToString()
     };
 
-    // Invariant culture: always "7.50", never "7,50", regardless of the player's system language.
     private static string FormatValue(ProbeType type, float value) => type switch
     {
         ProbeType.Ph => value.ToString("F2", CultureInfo.InvariantCulture),

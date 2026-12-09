@@ -1,24 +1,20 @@
 using UnityEngine;
 using UnityEngine.Serialization;
 
-/// <summary>
-/// Passive tool that holds a water probe at its tip.
-/// It does not read input: PlayerInteractor decides when to attach or release.
-/// </summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(Interactable))]
 public class TelescopicGrabber : MonoBehaviour
 {
     [Header("Tip")]
-    [Tooltip("Empty object placed at the claws of the tip.")]
+    [Tooltip("Objeto vacío colocado en las pinzas de la punta.")]
     [FormerlySerializedAs("puntaAgarrador")]
     [SerializeField] private Transform tip;
 
-    [Tooltip("Maximum distance at which the tip can reach a probe.")]
+    [Tooltip("Distancia máxima a la que la punta puede alcanzar una sonda.")]
     [FormerlySerializedAs("distanciaDeteccionSonda")]
     [SerializeField, Min(0f)] private float probeReach = 4f;
 
-    [Tooltip("Probe scale at the tip relative to its original scale (previously a hard-coded 6).")]
+    [Tooltip("Escala de la sonda en la punta respecto a su escala original (antes era un 6 fijo en el código).")]
     [SerializeField, Min(0.01f)] private float probeScaleAtTip = 6f;
 
     private Interactable attachedProbe;
@@ -37,7 +33,7 @@ public class TelescopicGrabber : MonoBehaviour
     {
         if (!CanAttach(probe)) return false;
 
-        // As a trigger the probe pushes nothing, but WaterProbe still detects the water.
+        // Como trigger la sonda no empuja nada, pero WaterProbe sigue detectando el agua.
         probe.Hold(tip, Interactable.ColliderMode.Trigger, probeScaleAtTip);
         attachedProbe = probe;
         return true;
