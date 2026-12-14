@@ -51,8 +51,9 @@ public class HUDController : MonoBehaviour
         if (infoPanel != null && infoDetailsText != null)
         {
             infoPanel.SetActive(true);
-            infoDetailsText.text = $"<b>{name}</b>\nSize: {size}\n\n{specifications}";
-            UpdateHint("[ESC] Exit");
+            string sizeLine = string.IsNullOrWhiteSpace(size) ? "" : $"\nTamaño: {size}";
+            infoDetailsText.text = $"<b>{name}</b>{sizeLine}\n\n{specifications}";
+            UpdateHint("[Esc] Salir");
         }
     }
 

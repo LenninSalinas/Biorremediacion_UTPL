@@ -20,7 +20,7 @@ public class WaterProbe : MonoBehaviour
     private void Awake()
     {
         if (screen == null)
-            Debug.LogWarning($"{name}: no MultiparameterScreen assigned, readings will not be shown.", this);
+            Debug.LogWarning($"{name}: no tiene asignada una MultiparameterScreen; sus lecturas no se mostrarán.", this);
     }
 
     private void OnTriggerEnter(Collider other)

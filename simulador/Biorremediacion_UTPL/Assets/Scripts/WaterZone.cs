@@ -37,6 +37,6 @@ public class WaterZone : MonoBehaviour
         ProbeType.Ph => basePh,
         ProbeType.DissolvedOxygen => baseDissolvedOxygen,
         ProbeType.Conductivity => baseConductivity,
-        _ => throw new ArgumentOutOfRangeException(nameof(type), type, "Unknown probe type.")
+        _ => throw new ArgumentOutOfRangeException(nameof(type), type, "Tipo de sonda desconocido.")
     };
 }
