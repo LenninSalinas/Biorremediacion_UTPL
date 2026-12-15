@@ -9,6 +9,8 @@ public class HUDController : MonoBehaviour
     [SerializeField] private TextMeshProUGUI hintText;
     [SerializeField] private GameObject infoPanel;
     [SerializeField] private TextMeshProUGUI infoDetailsText;
+    [Tooltip("Texto del paso actual del procedimiento. Si se deja vacío, se crea uno arriba de la pantalla.")]
+    [SerializeField] private TextMeshProUGUI stepText;
 
     private void Awake()
     {
@@ -44,6 +46,41 @@ public class HUDController : MonoBehaviour
     {
         if (hintText == null) return;
         hintText.text = "";
+    }
+
+    public void ShowStep(string text)
+    {
+        if (stepText == null) stepText = CreateStepText();
+        if (stepText == null) return;
+        stepText.text = text;
+    }
+
+    private TextMeshProUGUI CreateStepText()
+    {
+        Canvas canvas = hintText != null ? hintText.canvas : GetComponentInParent<Canvas>();
+        if (canvas == null) canvas = FindAnyObjectByType<Canvas>();
+        if (canvas == null)
+        {
+            Debug.LogWarning("HUDController: no Canvas found to show the procedure steps.");
+            return null;
+        }
+
+        var go = new GameObject("StepText", typeof(RectTransform));
+        var rect = (RectTransform)go.transform;
+        rect.SetParent(canvas.rootCanvas.transform, false);
+        rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0.5f, 1f);
+        rect.anchoredPosition = new Vector2(0f, -30f);
+        rect.sizeDelta = new Vector2(1200f, 60f);
+
+        var text = go.AddComponent<TextMeshProUGUI>();
+        if (hintText != null) text.font = hintText.font;
+        text.fontSize = 28f;
+        text.alignment = TextAlignmentOptions.Center;
+        text.color = Color.white;
+        text.outlineWidth = 0.2f;
+        text.outlineColor = Color.black;
+        text.raycastTarget = false;
+        return text;
     }
 
     public void OpenInfoPanel(string name, string size, string specifications)

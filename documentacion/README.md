@@ -15,6 +15,9 @@ Esta carpeta reúne la documentación técnica del proyecto.
 - [Limpieza del proyecto](limpieza-proyecto.md): elementos eliminados (escenas, scripts, paquetes y versiones compiladas) y cómo se comprobó que no se usaban.
 - [Publicación en itch.io](publicacion-itchio.md): cómo generar la build web, empaquetarla y publicarla en la página institucional.
 - [Prueba de clonado desde cero](prueba-clonado.md): registro de la descarga, apertura y compilación del proyecto en un equipo limpio.
+- [Errores identificados](errores.md): registro de los errores encontrados en la versión WebGL.
+- [Correcciones de las sondas](correcciones-sondas.md): causa y corrección de los errores de las sondas (pH, O2 y Conductividad).
+- [Secuencia de agarre y subida a la caja](secuencia-y-subir-caja.md): pasos obligatorios antes de agarrar las herramientas, cómo sube el jugador a la caja de herramientas y cómo vuelven las herramientas a su sitio.
 
 ## Requisitos para trabajar en el proyecto
 
