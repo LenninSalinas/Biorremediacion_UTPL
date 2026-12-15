@@ -2123,7 +2123,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   Player: {fileID: 7025821933514957709}
-  sensibility: 100
   limiteVertical: 80
 --- !u!1 &7680608980887974910
 GameObject:
@@ -2419,7 +2418,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   speed: 10
   jump: 5
-  sensibility: 100
+  mouseSensitivity: 2
 --- !u!1 &8242166914943481867
 GameObject:
   m_ObjectHideFlags: 0

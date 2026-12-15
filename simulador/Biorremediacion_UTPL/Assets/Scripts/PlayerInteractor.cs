@@ -275,7 +275,7 @@ public class PlayerInteractor : MonoBehaviour
         HUDController hud = HUDController.Instance;
         if (hud == null) return;
 
-        if (GetInfoUnderCrosshair() != null) hud.UpdateHint($"[{infoKey}] Info");
+        if (GetInfoUnderCrosshair() != null) hud.UpdateHint($"[{infoKey}] Información");
         else hud.HideHint();
     }
 

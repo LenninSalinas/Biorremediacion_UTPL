@@ -4,7 +4,14 @@ public class Movement : MonoBehaviour
 {
     public float speed = 10.0f;
     public float jump = 5.0f;
-    [SerializeField] private float sensibility = 100.0f;
+
+    // Único valor de sensibilidad del ratón: lo usan este script (giro a los lados)
+    // y Camera_Controller (mirar arriba/abajo).
+    [Tooltip("Grados que gira la cámara por cada unidad de movimiento del ratón. " +
+             "No depende de los FPS: el mismo movimiento del ratón da el mismo giro a 30 y a 60 FPS.")]
+    [SerializeField, Min(0.01f)] private float mouseSensitivity = 2f;
+
+    public float MouseSensitivity => mouseSensitivity;
 
     private Rigidbody rb;
     private bool isGrounded = false;
@@ -20,8 +27,16 @@ public class Movement : MonoBehaviour
 
     void Update()
     {
-        float mouseX = Input.GetAxis("Mouse X") * sensibility * Time.deltaTime;
-        transform.Rotate(Vector3.up * mouseX);
+        // El movimiento del ratón ya viene medido por cuadro, por eso no se multiplica por Time.deltaTime
+        // (hacerlo hacía que el giro cambiara con los FPS).
+        // Con el juego en pausa (formulario o panel de información abiertos) la cámara no gira.
+        if (Time.timeScale == 0f) return;
+        if (Time.timeScale > 0f)
+        {
+            float mouseX = Input.GetAxis("Mouse X") * mouseSensitivity;
+            transform.Rotate(Vector3.up * mouseX);
+        }
+
         if (Input.GetKeyDown(KeyCode.Space) && isGrounded)
         {
             rb.AddForce(Vector3.up * jump, ForceMode.Impulse);

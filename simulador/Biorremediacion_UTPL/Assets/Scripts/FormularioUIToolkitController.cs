@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.UIElements;
+using System.Collections;
 
 public class FormularioUIToolkitController : MonoBehaviour
 {
@@ -76,6 +77,7 @@ public class FormularioUIToolkitController : MonoBehaviour
 
     public void AbrirFormulario()
     {
+
         formularioAbierto = true;
         root.style.display = DisplayStyle.Flex;
 
@@ -92,7 +94,7 @@ public class FormularioUIToolkitController : MonoBehaviour
         UnityEngine.Cursor.lockState = UnityEngine.CursorLockMode.None;
         UnityEngine.Cursor.visible = true;
 
-        primerCampoInput?.Focus();
+        StartCoroutine(EnfocarPrimerCampo());
     }
 
     public void CerrarFormulario()
@@ -170,5 +172,12 @@ public class FormularioUIToolkitController : MonoBehaviour
             if (promptFLabel != null) promptFLabel.style.display = DisplayStyle.None;
             CerrarFormulario();
         }
+    }
+    private IEnumerator EnfocarPrimerCampo()
+    {
+        yield return null;   // esperar al siguiente cuadro
+
+        if (formularioAbierto && primerCampoInput != null)
+            primerCampoInput.Focus();
     }
 }

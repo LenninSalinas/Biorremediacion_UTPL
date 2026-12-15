@@ -55,7 +55,5 @@ public class BottleFill : MonoBehaviour
         {
             liquidMesh.SetActive(true);
         }
-
-        Debug.Log($"¡Botella {gameObject.name} llena mientras se sostenía!");
     }
 }

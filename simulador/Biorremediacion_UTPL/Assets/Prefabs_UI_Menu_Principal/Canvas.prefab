@@ -145,6 +145,7 @@ GameObject:
   - component: {fileID: 7078361572868106428}
   - component: {fileID: 1449561850796770130}
   - component: {fileID: 401842024177051895}
+  - component: {fileID: 6274031958840126537}
   m_Layer: 5
   m_Name: Canvas
   m_TagString: Untagged
@@ -246,6 +247,18 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 181caa6ede123444ca4fd9644a648953, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+--- !u!114 &6274031958840126537
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3971692931441085105}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 290d0240f6354037a0de42a6f7722009, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
 --- !u!1 &5834798048426771530
@@ -519,4 +532,16 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 2086221612428222652}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 6274031958840126537}
+        m_TargetAssemblyTypeName: CreditsPanel, Assembly-CSharp
+        m_MethodName: Show
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
