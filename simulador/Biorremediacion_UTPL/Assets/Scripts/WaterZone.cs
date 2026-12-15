@@ -6,7 +6,7 @@ using Random = UnityEngine.Random;
 [DisallowMultipleComponent]
 public class WaterZone : MonoBehaviour
 {
-    [Header("Base levels of this body of water")]
+    [Header("Niveles base de este cuerpo de agua")]
     [Tooltip("7 = neutro, menos de 7 = ácido, más de 7 = alcalino.")]
     [FormerlySerializedAs("basePH")]
     [SerializeField] private float basePh = 7.5f;
@@ -19,7 +19,7 @@ public class WaterZone : MonoBehaviour
     [FormerlySerializedAs("baseConductividad")]
     [SerializeField, Min(0f)] private float baseConductivity = 300f;
 
-    [Header("Realism")]
+    [Header("Realismo")]
     [Tooltip("Variación aleatoria máxima por muestra (p. ej. 0.1 hace que un pH de 7.5 se lea entre 7.4 y 7.6).")]
     [FormerlySerializedAs("rangoVariacion")]
     [SerializeField, Min(0f)] private float variationRange = 0.1f;

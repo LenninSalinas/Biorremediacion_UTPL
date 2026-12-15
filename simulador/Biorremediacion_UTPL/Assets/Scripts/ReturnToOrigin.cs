@@ -12,7 +12,7 @@ public class ReturnToOrigin : MonoBehaviour
     [Tooltip("Duración de la animación de regreso. 0 = instantáneo.")]
     [SerializeField, Min(0f)] private float returnDuration = 0.5f;
 
-    [Header("Pushed")]
+    [Header("Objeto empujado")]
     [Tooltip("Distancia (m) que debe moverse el objeto desde su lugar de reposo, sin que lo sostengan, para considerarse empujado.")]
     [SerializeField, Min(0.001f)] private float pushDistance = 0.05f;
     [Tooltip("Giro (grados) que debe tener el objeto respecto a su lugar de reposo para considerarse empujado (p. ej. derribado).")]

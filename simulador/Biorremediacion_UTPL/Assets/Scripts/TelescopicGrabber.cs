@@ -5,7 +5,7 @@ using UnityEngine.Serialization;
 [RequireComponent(typeof(Interactable))]
 public class TelescopicGrabber : MonoBehaviour
 {
-    [Header("Tip")]
+    [Header("Punta")]
     [Tooltip("Objeto vacío colocado en las pinzas de la punta.")]
     [FormerlySerializedAs("puntaAgarrador")]
     [SerializeField] private Transform tip;

@@ -5,13 +5,13 @@ using UnityEngine.Serialization;
 [DisallowMultipleComponent]
 public class WaterProbe : MonoBehaviour
 {
-    [Header("Probe")]
+    [Header("Sonda")]
     [SerializeField] private ProbeType probeType;
 
     [Tooltip("Segundos entre lecturas mientras la sonda permanece en el agua.")]
     [SerializeField, Min(0.1f)] private float sampleInterval = 1f;
 
-    [Header("References")]
+    [Header("Referencias")]
     [FormerlySerializedAs("pantallaMultiparametro")]
     [SerializeField] private MultiparameterScreen screen;
 

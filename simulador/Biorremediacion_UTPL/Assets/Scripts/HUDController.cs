@@ -5,7 +5,7 @@ public class HUDController : MonoBehaviour
 {
     public static HUDController Instance;
 
-    [Header("UI Components")]
+    [Header("Componentes de la interfaz")]
     [SerializeField] private TextMeshProUGUI hintText;
     [SerializeField] private GameObject infoPanel;
     [SerializeField] private TextMeshProUGUI infoDetailsText;

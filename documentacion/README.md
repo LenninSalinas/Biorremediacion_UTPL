@@ -18,6 +18,7 @@ Esta carpeta reúne la documentación técnica del proyecto.
 - [Errores identificados](errores.md): registro de los errores encontrados en la versión WebGL.
 - [Correcciones de las sondas](correcciones-sondas.md): causa y corrección de los errores de las sondas (pH, O2 y Conductividad).
 - [Secuencia de agarre y subida a la caja](secuencia-y-subir-caja.md): pasos obligatorios antes de agarrar las herramientas, cómo sube el jugador a la caja de herramientas y cómo vuelven las herramientas a su sitio.
+- [Minimapa, mapa grande y flecha guía](minimapa.md): cómo funciona el minimapa estilo JourneyMap, el mapa grande con [G], la flecha guía y cómo configurarlos en Unity.
 
 ## Requisitos para trabajar en el proyecto
 

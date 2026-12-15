@@ -11,7 +11,7 @@ public class PlayerInteractor : MonoBehaviour
     private static readonly Color DefaultCrosshairColor = Color.white;
     private static readonly Color ActiveCrosshairColor = Color.green;
 
-    [Header("Grabbing")]
+    [Header("Agarrar")]
     [FormerlySerializedAs("HandPointIzquierdo")]
     [SerializeField] private GameObject leftHandPoint;
     [FormerlySerializedAs("HandPointDerecho")]
@@ -20,7 +20,7 @@ public class PlayerInteractor : MonoBehaviour
     [SerializeField, Min(0f)] private float grabDistance = 5f;
     [SerializeField] private Camera playerCamera;
 
-    [Header("Gloves")]
+    [Header("Guantes")]
     [SerializeField] private GameObject gloveVisualCamera;
     [SerializeField] private Renderer leftHandRenderer;
     [SerializeField] private Renderer rightHandRenderer;
@@ -28,7 +28,7 @@ public class PlayerInteractor : MonoBehaviour
     [SerializeField] private Material defaultHandMaterial;
     [SerializeField] private Material gloveMaterial;
 
-    [Header("Information")]
+    [Header("Información")]
     [SerializeField] private KeyCode infoKey = KeyCode.I;
 
     private Interactable heldLeft;

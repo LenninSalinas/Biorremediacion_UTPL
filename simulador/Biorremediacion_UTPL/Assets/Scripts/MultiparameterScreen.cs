@@ -9,7 +9,7 @@ public class MultiparameterScreen : MonoBehaviour
 {
     private const string EmptyValue = "--";
 
-    [Header("UI")]
+    [Header("Interfaz")]
     [FormerlySerializedAs("textoPH")]
     [SerializeField] private TextMeshProUGUI phText;
     [FormerlySerializedAs("textoO2")]
