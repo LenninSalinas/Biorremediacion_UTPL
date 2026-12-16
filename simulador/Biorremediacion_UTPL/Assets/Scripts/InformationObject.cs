@@ -2,7 +2,7 @@ using UnityEngine;
 
 public class InformationObject : MonoBehaviour
 {
-    [Header("Object Data")]
+    [Header("Datos del objeto")]
     public string displayName;
     public string size;
     

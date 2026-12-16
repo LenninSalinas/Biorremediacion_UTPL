@@ -1,6 +1,5 @@
 using UnityEngine;
 
-/// <summary>Volume (the "square") where the tools are stored.</summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(BoxCollider))]
 public class ToolZone : MonoBehaviour
@@ -8,7 +7,7 @@ public class ToolZone : MonoBehaviour
     private BoxCollider box;
     private BoxCollider Box => box != null ? box : (box = GetComponent<BoxCollider>());
 
-    // Called by the editor when the component is added.
+    // El editor lo llama al añadir el componente.
     private void Reset()
     {
         Box.isTrigger = true;
@@ -17,7 +16,6 @@ public class ToolZone : MonoBehaviour
 
     private void Awake() => Box.isTrigger = true;
 
-    /// <summary>Exact test, even if the box is rotated or scaled.</summary>
     public bool Contains(Vector3 worldPoint)
     {
         Vector3 local = transform.InverseTransformPoint(worldPoint) - Box.center;
