@@ -158,4 +158,4 @@ private void Update()
 
 ### Observación
 
-`WaterZone` aplica la misma variación (`variationRange = 0.1`) a los tres parámetros. Como la conductividad se muestra sin decimales (`F0`), con ese rango su valor no varía en pantalla aunque ahora se mida cada segundo. Si se quiere una variación visible, hay que darle a la conductividad un rango propio.
+Antes, `WaterZone` aplicaba la misma variación (`variationRange = 0.1`) a los tres parámetros. Como la conductividad se muestra sin decimales (`F0`), su valor no variaba en pantalla. Ahora cada parámetro tiene su propio margen (`phVariation`, `dissolvedOxygenVariation` y `conductivityVariation`), con los valores de [valores-referencia-sondas.md](valores-referencia-sondas.md).
