@@ -135,7 +135,63 @@ test('Impide el acceso publico a archivos internos', async () => {
 });
 
 // ==================================================
-// PRUEBA 4: LIMITACION DE PETICIONES
+// PRUEBA 4: RECHAZA INICIO DE SESION SIN PROTECCIÓN
+// ==================================================
+test('Rechaza el inicio de sesion sin proteccion CSRF', async () => {
+
+    const response = await localFetch(
+        `${baseUrl}/api/login-proxy`,
+        {
+            method: 'POST',
+
+            headers: {
+                'Content-Type': 'application/json'
+            },
+
+            body: JSON.stringify({
+                username: 'estudiante',
+                password: 'prueba123'
+            })
+        }
+    );
+
+    assert.equal(response.status, 403);
+    assert.equal(externalCalls, 0);
+
+    await response.arrayBuffer();
+});
+
+// ==================================================
+// PRUEBA 5: RECHAZA INTENTOS DE AUTENTICACIÓN DE OTROS SITIOS
+// ==================================================
+test('Rechaza intentos de autenticacion desde sitios externos', async () => {
+
+    const response = await localFetch(
+        `${baseUrl}/api/login-proxy`,
+        {
+            method: 'POST',
+
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-Protection': '1',
+                'Sec-Fetch-Site': 'cross-site'
+            },
+
+            body: JSON.stringify({
+                username: 'estudiante',
+                password: 'prueba123'
+            })
+        }
+    );
+
+    assert.equal(response.status, 403);
+    assert.equal(externalCalls, 0);
+
+    await response.arrayBuffer();
+});
+
+// ==================================================
+// PRUEBA 6: LIMITACION DE PETICIONES
 // ==================================================
 
 test('Limita peticiones e impide evadir el limite mediante IP falsa', async () => {
@@ -147,6 +203,7 @@ test('Limita peticiones e impide evadir el limite mediante IP falsa', async () =
 
             headers: {
                 'Content-Type': 'application/json',
+                'X-CSRF-Protection': '1',
                 ...extraHeaders
             },
 

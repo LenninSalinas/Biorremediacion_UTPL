@@ -6,6 +6,8 @@ const {
 
 const usuariosRepository = require('../repositories/usuarios.repository');
 
+const sesionesService = require('./sesiones.service');
+
 /**
  * Gestiona la autenticación y persistencia institucional
  * No depende de Express ni de objetos req y res
@@ -68,11 +70,14 @@ async function login(username, password) {
     }
 
     // Registrar o actualizar al usuario institucional
+    let usuarioPersistido;
+
     try {
 
-        await usuariosRepository.upsertUsuario(
-            usuarioInstitucional
-        );
+        usuarioPersistido =
+            await usuariosRepository.upsertUsuario(
+                usuarioInstitucional
+            );
 
     } catch (error) {
 
@@ -92,6 +97,22 @@ async function login(username, password) {
         return {
             success: false,
             reason: 'DATABASE_ERROR'
+        };
+    }
+
+    let session;
+
+    try {
+        session = await sesionesService.createAuthSession(
+            usuarioPersistido.id_usuario
+        );
+    } catch {
+        console.error(
+            'Error durante la creacion de la sesion de autenticacion.'
+        );
+        return {
+            success: false,
+            reason: 'SESSION_ERROR'
         };
     }
 
@@ -115,7 +136,8 @@ async function login(username, password) {
 
     return {
         success: true,
-        user
+        user,
+        session
     };
 }
 

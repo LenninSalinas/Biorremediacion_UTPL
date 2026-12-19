@@ -9,13 +9,52 @@ const {
 
 const assert = require('node:assert/strict');
 
+// Configuración ficticia exclusiva para las pruebas
+process.env.API_URL = 'https://utpl.test/login';
+process.env.AUTH_TOKEN = 'token-de-prueba';
+process.env.NODE_ENV = 'test';
+process.env.VERCEL = '0';
+
+// Bloqueo adicional de operaciones reales en PostgreSQL
+const { Pool } = require('pg');
+
+let unexpectedDatabaseCalls = 0;
+
+function blockRealDatabase() {
+
+    unexpectedDatabaseCalls++;
+
+    throw new Error('REAL_DATABASE_ACCESS_FORBIDDEN');
+}
+
+testMock.method(
+    Pool.prototype,
+    'query',
+    blockRealDatabase
+);
+
+testMock.method(
+    Pool.prototype,
+    'connect',
+    blockRealDatabase
+);
+
+// Importar los repositorios
 const usuariosRepository = require(
     '../../src/repositories/usuarios.repository'
 );
 
-// Configuración ficticia exclusiva para las pruebas
-process.env.API_URL = 'https://utpl.test/login';
-process.env.AUTH_TOKEN = 'token-de-prueba';
+const sesionesRepository = require(
+    '../../src/repositories/sesiones.repository'
+);
+
+const {
+    hashSessionToken
+} = require('../../src/utils/token');
+
+const {
+    SESSION_COOKIE_NAME
+} = require('../../src/config/session');
 
 const app = require('../../src/app');
 
@@ -25,92 +64,173 @@ const localFetch = globalThis.fetch;
 let server;
 let baseUrl;
 
+// Control de operaciones de usuarios
 let persistenceCalls = [];
 let expectedPersistenceCalls = 0;
 let saveBehavior;
+
+// Control de operaciones de sesiones
+let sessionCalls = [];
+let expectedSessionCalls = 0;
+let sessionBehavior;
 
 const credentials = {
     username: 'estudiante',
     password: 'prueba123'
 };
 
-// Reiniciar la simulación antes de cada prueba
+// ==================================================
+// CONFIGURACION DE PRUEBAS
+// ==================================================
+
 beforeEach(() => {
 
     persistenceCalls = [];
     expectedPersistenceCalls = 0;
 
     saveBehavior = async () => {
+
         throw new Error('UNEXPECTED_DATABASE_ACCESS');
+    };
+
+    sessionCalls = [];
+    expectedSessionCalls = 0;
+
+    sessionBehavior = async () => {
+
+        throw new Error('UNEXPECTED_SESSION_CREATION');
     };
 });
 
-// Verificar la cantidad de operaciones de persistencia.
 afterEach(() => {
 
     assert.equal(
         persistenceCalls.length,
-        expectedPersistenceCalls
+        expectedPersistenceCalls,
+        'Cantidad incorrecta de operaciones de usuarios'
+    );
+
+    assert.equal(
+        sessionCalls.length,
+        expectedSessionCalls,
+        'Cantidad incorrecta de operaciones de sesiones'
+    );
+
+    assert.equal(
+        unexpectedDatabaseCalls,
+        0,
+        'Una prueba intento consultar PostgreSQL real'
     );
 });
 
-// Iniciar un servidor independiente para las pruebas
 before(async () => {
 
-    // Impedir que las pruebas consulten PostgreSQL real
+    // Simular persistencia de usuarios.
     testMock.method(
         usuariosRepository,
         'upsertUsuario',
         async (usuario) => {
+
             persistenceCalls.push(usuario);
+
             return saveBehavior(usuario);
         }
     );
 
+    // Simular persistencia de sesiones
+    testMock.method(
+        sesionesRepository,
+        'createSession',
+        async (tokenHash, idUsuario) => {
+
+            sessionCalls.push({
+                tokenHash,
+                idUsuario
+            });
+
+            return sessionBehavior(
+                tokenHash,
+                idUsuario
+            );
+        }
+    );
+
+    // Iniciar un servidor independiente
     await new Promise((resolve, reject) => {
-        server = app.listen(0, '127.0.0.1', resolve);
+
+        server = app.listen(
+            0,
+            '127.0.0.1',
+            resolve
+        );
+
         server.once('error', reject);
     });
-    baseUrl = `http://127.0.0.1:${server.address().port}`;
+
+    baseUrl =
+        `http://127.0.0.1:${server.address().port}`;
 });
 
-// Cerrar el servidor al terminar
 after(async () => {
+
     try {
+
         if (server) {
+
             await new Promise((resolve, reject) => {
+
                 server.close(error => {
+
                     if (error) reject(error);
                     else resolve();
                 });
             });
         }
+
     } finally {
+
         testMock.restoreAll();
     }
 });
 
-// Simular las respuestas de la API institucional
+// ==================================================
+// FUNCIONES AUXILIARES
+// ==================================================
+
 function mockUtpl(t, data, status = 200) {
-    return t.mock.method(globalThis, 'fetch', async () => {
-        return new Response(JSON.stringify(data), {
-            status,
-            headers: {
-                'Content-Type': 'application/json'
-            }
-        });
-    });
+
+    return t.mock.method(
+        globalThis,
+        'fetch',
+        async () => {
+
+            return new Response(
+                JSON.stringify(data),
+                {
+                    status,
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-Protection': '1'
+                    }
+                }
+            );
+        }
+    );
 }
 
-// Enviar peticiones al servidor de pruebas
 function postLogin(body) {
-    return localFetch(`${baseUrl}/api/login-proxy`, {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json'
-        },
-        body
-    });
+
+    return localFetch(
+        `${baseUrl}/api/login-proxy`,
+        {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-Protection': '1'
+            },
+            body
+        }
+    );
 }
 
 function createInstitutionalUser() {
@@ -134,18 +254,36 @@ function createInstitutionalUser() {
 }
 
 // ==================================================
-// PRUEBA 1: AUTENTICACIÓN EXITOSA
+// PRUEBA 1: AUTENTICACION EXITOSA
 // ==================================================
+
 test(
     'Permite autenticacion institucional exitosa y persiste al usuario',
     async (t) => {
 
         expectedPersistenceCalls = 1;
+        expectedSessionCalls = 1;
 
+        // Simular un usuario registrado correctamente.
         saveBehavior = async (usuario) => ({
+
             id_usuario: 1,
             username: usuario.username,
             rol: usuario.rol
+        });
+
+        const expiresAt = new Date(
+            '2030-01-01T08:00:00Z'
+        );
+
+        // Simular una sesión creada correctamente.
+        sessionBehavior = async (
+            tokenHash,
+            idUsuario
+        ) => ({
+
+            id_usuario: idUsuario,
+            expira_en: expiresAt
         });
 
         const mock = mockUtpl(
@@ -158,18 +296,62 @@ test(
         );
 
         assert.equal(response.status, 200);
+
         assert.equal(
             response.headers.get('cache-control'),
             'no-store'
         );
 
+        // Verificar la cookie de autenticación.
+        const cookie = response.headers.get('set-cookie');
+
+        assert.ok(cookie);
+
+        assert.ok(
+            cookie.startsWith(`${SESSION_COOKIE_NAME}=`)
+        );
+
+        assert.match(cookie, /;\s*HttpOnly\b/i);
+
+        assert.match(cookie, /;\s*SameSite=Lax\b/i);
+
+        assert.match(cookie, /;\s*Path=\//i);
+
+        // En pruebas utilizamos HTTP local.
+        assert.doesNotMatch(cookie, /;\s*Secure\b/i);
+
+        assert.doesNotMatch(cookie, /;\s*Domain=/i);
+
+        assert.ok(
+            cookie.includes(
+                `Expires=${expiresAt.toUTCString()}`
+            )
+        );
+
+        // Extraer el token ficticio.
+        const token = cookie
+            .split(';')[0]
+            .slice(SESSION_COOKIE_NAME.length + 1);
+
+        assert.match(token, /^[0-9a-f]{64}$/);
+
+        // Verificar que solo se almacena su hash.
+        assert.deepEqual(sessionCalls[0], {
+            tokenHash: hashSessionToken(token),
+            idUsuario: 1
+        });
+
         // Verificar la respuesta pública.
         assert.deepEqual(await response.json(), {
+
             firstName: 'Estudiante',
+
             lastName: 'Prueba',
+
             role: {
                 code: 'estudiante'
             },
+
             permissions: [
                 { code: 'TEST_PERMISSION' }
             ]
@@ -177,6 +359,7 @@ test(
 
         // Verificar los datos enviados al repositorio.
         assert.deepEqual(persistenceCalls[0], {
+
             username: 'estudiante',
             identificacion: '1234567890',
             nombres: 'Estudiante',
@@ -188,10 +371,14 @@ test(
 
         // Verificar la comunicación con la API UTPL.
         assert.equal(mock.mock.calls.length, 1);
+
         const [url, options] =
             mock.mock.calls[0].arguments;
+
         assert.equal(url, process.env.API_URL);
+
         assert.equal(options.method, 'POST');
+
         assert.equal(
             options.headers.Authorization,
             process.env.AUTH_TOKEN
@@ -219,6 +406,13 @@ test('Rechaza credenciales incorrectas', async (t) => {
     );
 
     assert.equal(response.status, 401);
+
+    assert.equal(
+        response.headers.has('set-cookie'),
+        false
+    );
+
+    await response.arrayBuffer();
 });
 
 // ==================================================
@@ -234,6 +428,13 @@ test('Rechaza una respuesta institucional vacia', async (t) => {
     );
 
     assert.equal(response.status, 502);
+
+    assert.equal(
+        response.headers.has('set-cookie'),
+        false
+    );
+
+    await response.arrayBuffer();
 });
 
 // ==================================================
@@ -249,6 +450,13 @@ test('Controla la indisponibilidad de la API UTPL', async (t) => {
     );
 
     assert.equal(response.status, 503);
+
+    assert.equal(
+        response.headers.has('set-cookie'),
+        false
+    );
+
+    await response.arrayBuffer();
 });
 
 // ==================================================
@@ -258,6 +466,7 @@ test('Controla la indisponibilidad de la API UTPL', async (t) => {
 test('Controla el timeout de la API UTPL', async (t) => {
 
     t.mock.method(globalThis, 'fetch', async () => {
+
         throw new DOMException(
             'Tiempo de espera excedido',
             'TimeoutError'
@@ -269,6 +478,13 @@ test('Controla el timeout de la API UTPL', async (t) => {
     );
 
     assert.equal(response.status, 504);
+
+    assert.equal(
+        response.headers.has('set-cookie'),
+        false
+    );
+
+    await response.arrayBuffer();
 });
 
 // ==================================================
@@ -282,7 +498,10 @@ test('Rechaza datos invalidos sin consultar UTPL', async (t) => {
     const response = await postLogin('{}');
 
     assert.equal(response.status, 400);
+
     assert.equal(mock.mock.calls.length, 0);
+
+    await response.arrayBuffer();
 });
 
 // ==================================================
@@ -296,6 +515,7 @@ test('Rechaza peticiones con JSON malformado', async (t) => {
     const response = await postLogin('{');
 
     assert.equal(response.status, 400);
+
     assert.equal(mock.mock.calls.length, 0);
 
     assert.deepEqual(await response.json(), {
@@ -312,13 +532,18 @@ test('Rechaza peticiones superiores a 10 KB', async (t) => {
 
     const mock = mockUtpl(t, {});
 
-    const response = await postLogin(JSON.stringify({
-        username: 'estudiante',
-        password: 'a'.repeat(15000)
-    }));
+    const response = await postLogin(
+        JSON.stringify({
+            username: 'estudiante',
+            password: 'a'.repeat(15000)
+        })
+    );
 
     assert.equal(response.status, 413);
+
     assert.equal(mock.mock.calls.length, 0);
+
+    await response.arrayBuffer();
 });
 
 // ==================================================
@@ -334,10 +559,13 @@ test('Devuelve JSON para rutas API inexistentes', async (t) => {
     );
 
     assert.equal(response.status, 404);
+
     assert.equal(mock.mock.calls.length, 0);
 
     assert.deepEqual(await response.json(), {
-        errorMessage: 'El recurso solicitado no existe.'
+
+        errorMessage:
+            'El recurso solicitado no existe.'
     });
 });
 
@@ -358,6 +586,13 @@ test('Rechaza cuentas institucionales inactivas', async (t) => {
     );
 
     assert.equal(response.status, 403);
+
+    assert.equal(
+        response.headers.has('set-cookie'),
+        false
+    );
+
+    await response.arrayBuffer();
 });
 
 // ==================================================
@@ -377,6 +612,13 @@ test('Rechaza respuestas sin estado de activacion', async (t) => {
     );
 
     assert.equal(response.status, 502);
+
+    assert.equal(
+        response.headers.has('set-cookie'),
+        false
+    );
+
+    await response.arrayBuffer();
 });
 
 // ==================================================
@@ -391,7 +633,9 @@ test('Rechaza conflictos de identidad durante el login', async (t) => {
 
     saveBehavior = async () => {
 
-        const error = new Error('Conflicto de identidad');
+        const error = new Error(
+            'Conflicto de identidad'
+        );
 
         error.code = 'USER_IDENTITY_CONFLICT';
 
@@ -403,6 +647,13 @@ test('Rechaza conflictos de identidad durante el login', async (t) => {
     );
 
     assert.equal(response.status, 409);
+
+    assert.equal(
+        response.headers.has('set-cookie'),
+        false
+    );
+
+    await response.arrayBuffer();
 });
 
 // ==================================================
@@ -417,7 +668,9 @@ test('Controla errores de persistencia durante el login', async (t) => {
 
     saveBehavior = async () => {
 
-        const error = new Error('Conexion no disponible');
+        const error = new Error(
+            'Conexion no disponible'
+        );
 
         error.code = 'ECONNREFUSED';
 
@@ -429,4 +682,15 @@ test('Controla errores de persistencia durante el login', async (t) => {
     );
 
     assert.equal(response.status, 503);
+
+    assert.deepEqual(await response.json(), {
+
+        errorMessage:
+            'El servicio de registro no está disponible temporalmente.'
+    });
+
+    assert.equal(
+        response.headers.has('set-cookie'),
+        false
+    );
 });
