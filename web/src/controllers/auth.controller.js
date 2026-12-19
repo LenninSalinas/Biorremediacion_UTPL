@@ -1,4 +1,13 @@
-const { API_URL, AUTH_TOKEN } = require('../config/env');
+const {
+    API_URL,
+    AUTH_TOKEN,
+    NODE_ENV
+} = require('../config/env');
+
+const {
+    SESSION_COOKIE_NAME,
+    getSessionCookieOptions
+} = require('../config/session');
 const { validateLogin } = require('../validators/auth.validator');
 const { login } = require('../services/auth.service');
 
@@ -66,6 +75,11 @@ async function loginController(req, res) {
                         errorMessage: "El servicio de registro no está disponible temporalmente."
                     });
 
+                case 'SESSION_ERROR':
+                    return res.status(503).json({
+                        errorMessage: "No se pudo iniciar la sesión."
+                    });
+
                 default:
                     return res.status(500).json({
                         errorMessage: "Error interno del servidor."
@@ -76,7 +90,17 @@ async function loginController(req, res) {
         // Evitar almacenar información del login en caché
         res.setHeader('Cache-Control', 'no-store');
 
-        // Autenticación exitosa
+        // Entregar el token original mediante una cookie
+        res.cookie(
+            SESSION_COOKIE_NAME,
+            result.session.token,
+            {
+                ...getSessionCookieOptions(NODE_ENV),
+                expires: result.session.expiresAt
+            }
+        );
+
+        // Devolver únicamente el perfil público.
         return res.status(200).json(result.user);
 
     } catch (error) {

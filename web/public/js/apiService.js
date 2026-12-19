@@ -7,6 +7,7 @@ async function loginWeb(username, password) {
             headers: {
                 'Content-Type': 'application/json',
                 'Accept': 'application/json',
+                'X-CSRF-Protection': '1'
             },
             body: JSON.stringify({
                 username: username,
