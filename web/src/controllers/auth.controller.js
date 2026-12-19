@@ -51,6 +51,21 @@ async function loginController(req, res) {
                         errorMessage: "Respuesta inválida del servicio institucional."
                     });
 
+                case 'INACTIVE_ACCOUNT':
+                    return res.status(403).json({
+                        errorMessage: "La cuenta institucional no está activa."
+                    });
+
+                case 'USER_IDENTITY_CONFLICT':
+                    return res.status(409).json({
+                        errorMessage: "No se pudo verificar la identidad del usuario."
+                    });
+
+                case 'DATABASE_ERROR':
+                    return res.status(503).json({
+                        errorMessage: "El servicio de registro no está disponible temporalmente."
+                    });
+
                 default:
                     return res.status(500).json({
                         errorMessage: "Error interno del servidor."

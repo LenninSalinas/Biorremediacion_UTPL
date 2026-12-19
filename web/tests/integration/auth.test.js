@@ -1,6 +1,17 @@
+const {
+    test,
+    before,
+    after,
+    beforeEach,
+    afterEach,
+    mock: testMock
+} = require('node:test');
 
-const { test, before, after } = require('node:test');
 const assert = require('node:assert/strict');
+
+const usuariosRepository = require(
+    '../../src/repositories/usuarios.repository'
+);
 
 // Configuración ficticia exclusiva para las pruebas
 process.env.API_URL = 'https://utpl.test/login';
@@ -14,30 +25,68 @@ const localFetch = globalThis.fetch;
 let server;
 let baseUrl;
 
+let persistenceCalls = [];
+let expectedPersistenceCalls = 0;
+let saveBehavior;
+
 const credentials = {
     username: 'estudiante',
     password: 'prueba123'
 };
 
+// Reiniciar la simulación antes de cada prueba
+beforeEach(() => {
+
+    persistenceCalls = [];
+    expectedPersistenceCalls = 0;
+
+    saveBehavior = async () => {
+        throw new Error('UNEXPECTED_DATABASE_ACCESS');
+    };
+});
+
+// Verificar la cantidad de operaciones de persistencia.
+afterEach(() => {
+
+    assert.equal(
+        persistenceCalls.length,
+        expectedPersistenceCalls
+    );
+});
+
 // Iniciar un servidor independiente para las pruebas
 before(async () => {
+
+    // Impedir que las pruebas consulten PostgreSQL real
+    testMock.method(
+        usuariosRepository,
+        'upsertUsuario',
+        async (usuario) => {
+            persistenceCalls.push(usuario);
+            return saveBehavior(usuario);
+        }
+    );
+
     await new Promise((resolve, reject) => {
         server = app.listen(0, '127.0.0.1', resolve);
         server.once('error', reject);
     });
-
     baseUrl = `http://127.0.0.1:${server.address().port}`;
 });
 
 // Cerrar el servidor al terminar
 after(async () => {
-    if (server) {
-        await new Promise((resolve, reject) => {
-            server.close(error => {
-                if (error) reject(error);
-                else resolve();
+    try {
+        if (server) {
+            await new Promise((resolve, reject) => {
+                server.close(error => {
+                    if (error) reject(error);
+                    else resolve();
+                });
             });
-        });
+        }
+    } finally {
+        testMock.restoreAll();
     }
 });
 
@@ -64,52 +113,96 @@ function postLogin(body) {
     });
 }
 
+function createInstitutionalUser() {
+
+    return {
+        id: 100,
+        username: 'estudiante',
+        identification: '1234567890',
+        firstName: 'Estudiante',
+        lastName: 'Prueba',
+        genere: 'M',
+        role: {
+            code: 'estudiante'
+        },
+        type: 'utpl',
+        active: true,
+        permissions: [
+            { code: 'TEST_PERMISSION' }
+        ]
+    };
+}
+
 // ==================================================
 // PRUEBA 1: AUTENTICACIÓN EXITOSA
 // ==================================================
+test(
+    'Permite autenticacion institucional exitosa y persiste al usuario',
+    async (t) => {
 
-test('Permite autenticacion institucional exitosa', async (t) => {
+        expectedPersistenceCalls = 1;
 
-    const mock = mockUtpl(t, {
-        firstName: 'Estudiante',
-        lastName: 'Prueba',
-        role: { code: 'TEST' },
-        permissions: [{ code: 'TEST_PERMISSION' }]
-    });
+        saveBehavior = async (usuario) => ({
+            id_usuario: 1,
+            username: usuario.username,
+            rol: usuario.rol
+        });
 
-    const response = await postLogin(
-        JSON.stringify(credentials)
-    );
+        const mock = mockUtpl(
+            t,
+            createInstitutionalUser()
+        );
 
-    assert.equal(response.status, 200);
-    assert.equal(
-        response.headers.get('cache-control'),
-        'no-store'
-    );
+        const response = await postLogin(
+            JSON.stringify(credentials)
+        );
 
-    assert.deepEqual(await response.json(), {
-        firstName: 'Estudiante',
-        lastName: 'Prueba',
-        role: { code: 'TEST' },
-        permissions: [{ code: 'TEST_PERMISSION' }]
-    });
+        assert.equal(response.status, 200);
+        assert.equal(
+            response.headers.get('cache-control'),
+            'no-store'
+        );
 
-    assert.equal(mock.mock.calls.length, 1);
+        // Verificar la respuesta pública.
+        assert.deepEqual(await response.json(), {
+            firstName: 'Estudiante',
+            lastName: 'Prueba',
+            role: {
+                code: 'estudiante'
+            },
+            permissions: [
+                { code: 'TEST_PERMISSION' }
+            ]
+        });
 
-    const [url, options] = mock.mock.calls[0].arguments;
+        // Verificar los datos enviados al repositorio.
+        assert.deepEqual(persistenceCalls[0], {
+            username: 'estudiante',
+            identificacion: '1234567890',
+            nombres: 'Estudiante',
+            apellidos: 'Prueba',
+            genero: 'M',
+            rol: 'estudiante',
+            tipo_cuenta: 'utpl'
+        });
 
-    assert.equal(url, process.env.API_URL);
-    assert.equal(options.method, 'POST');
-    assert.equal(
-        options.headers.Authorization,
-        process.env.AUTH_TOKEN
-    );
+        // Verificar la comunicación con la API UTPL.
+        assert.equal(mock.mock.calls.length, 1);
+        const [url, options] =
+            mock.mock.calls[0].arguments;
+        assert.equal(url, process.env.API_URL);
+        assert.equal(options.method, 'POST');
+        assert.equal(
+            options.headers.Authorization,
+            process.env.AUTH_TOKEN
+        );
 
-    assert.deepEqual(
-        JSON.parse(options.body),
-        credentials
-    );
-});
+        assert.deepEqual(
+            JSON.parse(options.body),
+            credentials
+        );
+    }
+);
 
 // ==================================================
 // PRUEBA 2: CREDENCIALES INCORRECTAS
@@ -246,4 +339,94 @@ test('Devuelve JSON para rutas API inexistentes', async (t) => {
     assert.deepEqual(await response.json(), {
         errorMessage: 'El recurso solicitado no existe.'
     });
+});
+
+// ==================================================
+// PRUEBA 10: CUENTA INACTIVA
+// ==================================================
+
+test('Rechaza cuentas institucionales inactivas', async (t) => {
+
+    const data = createInstitutionalUser();
+
+    data.active = false;
+
+    mockUtpl(t, data);
+
+    const response = await postLogin(
+        JSON.stringify(credentials)
+    );
+
+    assert.equal(response.status, 403);
+});
+
+// ==================================================
+// PRUEBA 11: ESTADO INSTITUCIONAL INVALIDO
+// ==================================================
+
+test('Rechaza respuestas sin estado de activacion', async (t) => {
+
+    const data = createInstitutionalUser();
+
+    delete data.active;
+
+    mockUtpl(t, data);
+
+    const response = await postLogin(
+        JSON.stringify(credentials)
+    );
+
+    assert.equal(response.status, 502);
+});
+
+// ==================================================
+// PRUEBA 12: CONFLICTO DE IDENTIDAD
+// ==================================================
+
+test('Rechaza conflictos de identidad durante el login', async (t) => {
+
+    expectedPersistenceCalls = 1;
+
+    mockUtpl(t, createInstitutionalUser());
+
+    saveBehavior = async () => {
+
+        const error = new Error('Conflicto de identidad');
+
+        error.code = 'USER_IDENTITY_CONFLICT';
+
+        throw error;
+    };
+
+    const response = await postLogin(
+        JSON.stringify(credentials)
+    );
+
+    assert.equal(response.status, 409);
+});
+
+// ==================================================
+// PRUEBA 13: BASE DE DATOS NO DISPONIBLE
+// ==================================================
+
+test('Controla errores de persistencia durante el login', async (t) => {
+
+    expectedPersistenceCalls = 1;
+
+    mockUtpl(t, createInstitutionalUser());
+
+    saveBehavior = async () => {
+
+        const error = new Error('Conexion no disponible');
+
+        error.code = 'ECONNREFUSED';
+
+        throw error;
+    };
+
+    const response = await postLogin(
+        JSON.stringify(credentials)
+    );
+
+    assert.equal(response.status, 503);
 });

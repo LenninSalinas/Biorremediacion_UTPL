@@ -1,7 +1,13 @@
 const { authenticateUser } = require('../integrations/utpl.client');
 
+const {
+    validateInstitutionalUser
+} = require('../validators/usuario.validator');
+
+const usuariosRepository = require('../repositories/usuarios.repository');
+
 /**
- * Gestiona la autenticación institucional.
+ * Gestiona la autenticación y persistencia institucional
  * No depende de Express ni de objetos req y res
  */
 async function login(username, password) {
@@ -9,7 +15,7 @@ async function login(username, password) {
     const { ok, status, data } =
         await authenticateUser(username, password);
 
-    // Servicio institucional no disponible.
+    // Servicio institucional no disponible
     if (status >= 500 || status === 429) {
         return {
             success: false,
@@ -17,7 +23,7 @@ async function login(username, password) {
         };
     }
 
-    // Credenciales rechazadas.
+    // Credenciales rechazadas
     if (!ok || data?.errorMessage) {
         return {
             success: false,
@@ -25,15 +31,12 @@ async function login(username, password) {
         };
     }
 
-    // Validación de la respuesta institucional.
+    // Verificar la estructura de la respuesta institucional
     if (
         !data ||
         typeof data !== 'object' ||
         Array.isArray(data) ||
-        typeof data.firstName !== 'string' ||
-        !data.firstName.trim() ||
-        typeof data.role?.code !== 'string' ||
-        !data.role.code.trim()
+        typeof data.active !== 'boolean'
     ) {
         return {
             success: false,
@@ -41,16 +44,66 @@ async function login(username, password) {
         };
     }
 
-    // Construcción del perfil autorizado para el frontend.
-    const user = {
-        firstName: data.firstName,
+    // Rechazar cuentas institucionales inactivas
+    if (!data.active) {
+        return {
+            success: false,
+            reason: 'INACTIVE_ACCOUNT'
+        };
+    }
 
-        lastName: typeof data.lastName === 'string'
-            ? data.lastName
-            : "",
+    let usuarioInstitucional;
+
+    // Validar y transformar los datos al modelo PostgreSQL
+    try {
+
+        usuarioInstitucional = validateInstitutionalUser(data);
+
+    } catch {
+
+        return {
+            success: false,
+            reason: 'INVALID_RESPONSE'
+        };
+    }
+
+    // Registrar o actualizar al usuario institucional
+    try {
+
+        await usuariosRepository.upsertUsuario(
+            usuarioInstitucional
+        );
+
+    } catch (error) {
+
+        if (error.code === 'USER_IDENTITY_CONFLICT') {
+
+            return {
+                success: false,
+                reason: 'USER_IDENTITY_CONFLICT'
+            };
+        }
+
+        // No registrar detalles que puedan contener datos personales
+        console.error(
+            'Error durante la persistencia del usuario institucional.'
+        );
+
+        return {
+            success: false,
+            reason: 'DATABASE_ERROR'
+        };
+    }
+
+    // Construir exclusivamente el perfil necesario para el frontend
+    const user = {
+
+        firstName: usuarioInstitucional.nombres,
+
+        lastName: usuarioInstitucional.apellidos || '',
 
         role: {
-            code: data.role.code
+            code: usuarioInstitucional.rol
         },
 
         permissions: Array.isArray(data.permissions)
