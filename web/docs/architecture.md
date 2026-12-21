@@ -107,3 +107,165 @@ El limitador de peticiones utiliza almacenamiento en memoria y deberá adaptarse
 La configuración de proxies, las sesiones de autenticación, la autorización por roles y las políticas de seguridad de producción requieren verificaciones adicionales.
 
 Las pruebas realizadas no representan una auditoría integral de seguridad ni garantizan todavía la capacidad de soportar 500 usuarios concurrentes.
+
+## Gestión de sesiones y autorización
+
+### Tecnologías utilizadas
+
+- Node.js 24.
+- Express.
+- PostgreSQL mediante Supabase.
+- Librería `pg`.
+- Módulo nativo `node:crypto`.
+- Cookies HttpOnly.
+- Node.js Test Runner.
+
+No se incorporaron nuevas dependencias para la gestión de sesiones.
+
+### Arquitectura de autenticación
+
+La autenticación se realiza mediante la API institucional UTPL.
+
+Después de validar las credenciales, el backend registra o actualiza
+al usuario institucional y genera una sesión de autenticación
+persistente en PostgreSQL.
+
+```text
+Frontend
+    |
+    v
+Controlador de autenticación
+    |
+    v
+Servicio de autenticación
+    |
+    +----> API institucional UTPL
+    |
+    +----> Repositorio de usuarios
+    |
+    +----> Servicio de sesiones
+                  |
+                  v
+           Repositorio de sesiones
+                  |
+                  v
+           PostgreSQL (Supabase)
+```
+
+### Persistencia de sesiones
+
+Se incorporó la migración:
+
+`database/migrations/003_auth_sessions.sql`
+
+La tabla `sesiones_auth` permite almacenar y administrar las sesiones
+de autenticación independientemente de las partidas ejecutadas
+en el simulador.
+
+Los tokens se generan utilizando números aleatorios criptográficamente
+seguros. PostgreSQL almacena exclusivamente su hash SHA-256.
+
+### Política de sesiones
+
+| Característica | Configuración |
+|---|---|
+| Duración máxima | 8 horas |
+| Tiempo máximo de inactividad | 30 minutos |
+| Renovación por actividad válida | Habilitada |
+| Revocación de sesiones | Habilitada |
+| Almacenamiento | PostgreSQL |
+| Longitud del token | 32 bytes |
+| Algoritmo de hash | SHA-256 |
+| Cookie HttpOnly | Habilitada |
+| Cookie Secure | Habilitada en producción |
+| SameSite | Lax |
+
+### Endpoints de autenticación
+
+| Método | Endpoint | Descripción |
+|---|---|---|
+| POST | `/api/login-proxy` | Autenticación institucional y creación de sesión |
+| GET | `/api/session` | Consulta de la sesión autenticada |
+| POST | `/api/logout` | Revocación de la sesión y eliminación de la cookie |
+
+### Middlewares de seguridad
+
+- `auth.middleware.js`: validación de sesiones de autenticación.
+- `role.middleware.js`: autorización reutilizable basada en roles.
+- `csrf.middleware.js`: protección de las operaciones de inicio y cierre de sesión.
+- `rateLimit.middleware.js`: limitación de intentos de autenticación.
+- `error.middleware.js`: manejo centralizado de errores.
+
+El middleware de autorización utiliza el rol obtenido por el backend.
+No confía en roles proporcionados mediante parámetros, cabeceras
+personalizadas o el cuerpo de las peticiones.
+
+La protección CSRF utiliza una cabecera personalizada y comprobaciones
+de Fetch Metadata cuando están disponibles. Su funcionamiento requiere
+mantener una política restrictiva de CORS.
+
+### Roles institucionales
+
+| Rol | Código | Estado |
+|---|---|---|
+| Estudiante | `estudiante` | Confirmado |
+| Docente | `docente` | Provisional, pendiente de confirmación institucional |
+
+La infraestructura de autorización está preparada para proteger
+las futuras rutas funcionales del simulador y del panel docente.
+
+### Servicio API del frontend
+
+Se incorporó el módulo:
+
+`public/js/api/auth.api.mjs`
+
+Este servicio centraliza las peticiones de inicio de sesión,
+consulta de sesión y cierre de sesión.
+
+Su integración con las interfaces definitivas se realizará
+en una fase posterior.
+
+### Pruebas automatizadas
+
+Para ejecutar las pruebas habituales:
+
+```bash
+npm test
+```
+
+Para ejecutar todas las pruebas, incluyendo las integraciones reales
+con PostgreSQL, desde el entorno Docker de desarrollo:
+
+```bash
+docker compose exec -e RUN_DB_TESTS=1 web node --test --test-concurrency=1
+```
+
+Resultados de la verificación del 19 de diciembre de 2026:
+
+| Resultado | Cantidad |
+|---|---:|
+| Pruebas ejecutadas | 115 |
+| Pruebas exitosas | 115 |
+| Pruebas fallidas | 0 |
+| Pruebas omitidas | 0 |
+
+Las pruebas de integración con PostgreSQL utilizan la base de datos
+de desarrollo. Las pruebas de autenticación institucional simulan
+las respuestas de la API UTPL.
+
+### Limitaciones y trabajo pendiente
+
+- Integrar el nuevo servicio de autenticación con las interfaces web.
+- Eliminar el almacenamiento antiguo de identidad y roles en localStorage.
+- Confirmar el código institucional del rol docente.
+- Aplicar la autorización a las nuevas rutas funcionales.
+- Definir la limpieza periódica de sesiones expiradas y revocadas.
+- Implementar el almacenamiento de partidas, progreso y rúbricas.
+- Implementar las consultas, estadísticas y exportaciones docentes.
+- Validar el despliegue en producción.
+- Realizar pruebas de carga para 500 usuarios simultáneos.
+
+La implementación constituye la infraestructura de autenticación
+y autorización del proyecto, pero no representa todavía una
+versión definitiva para producción.
