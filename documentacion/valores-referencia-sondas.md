@@ -3,6 +3,7 @@
 > Simulador de Biorremediación — Actividad 5 de la planificación del Prácticum 2.1
 > Valores de pH, oxígeno disuelto (OD) y conductividad eléctrica (CE) de los cinco puntos de muestreo, con la fuente que respalda cada uno.
 > Fecha: 17 de diciembre de 2026.
+> El tipo de cuerpo de agua que representa cada punto ya se validó en el Prácticum anterior. Este documento respalda los valores de cada parámetro.
 
 ## Resumen
 
@@ -115,7 +116,6 @@ Estos cambios corresponden a la **actividad 6** (corrección de las lecturas de 
 ## 4. Pendientes
 
 - Encontrar una fuente con mediciones de oxígeno disuelto y conductividad en drenaje ácido de mina, de preferencia de Zaruma–Portovelo, para el punto 5.
-- Validar con el tutor o con un docente del área de biorremediación el tipo de cuerpo de agua que representa cada punto.
 - Si se dispone de mediciones de campo de la UTPL, sustituir los valores generales por datos locales.
 
 ---
