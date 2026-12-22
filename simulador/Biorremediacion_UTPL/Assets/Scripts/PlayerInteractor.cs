@@ -1,4 +1,3 @@
-using System.Collections;
 using UnityEngine;
 using UnityEngine.Serialization;
 using UnityEngine.UI;
@@ -55,13 +54,13 @@ public class PlayerInteractor : MonoBehaviour
     {
         raycastMask = ~LayerMask.GetMask("Water", "Ignore Raycast");
         if (playerCamera == null) playerCamera = Camera.main;
+        _ = GameState.Instance;   // crea el componente que gestiona pausa, cursor y Esc
     }
 
     private void Start()
     {
         if (gloveVisualCamera != null) gloveVisualCamera.SetActive(true);
         RemoveGloves();
-        LockCursor();
     }
 
     private void OnDisable() => SetTarget(null);
@@ -69,7 +68,20 @@ public class PlayerInteractor : MonoBehaviour
     private void Update()
     {
         UpdateStepInstruction();
-        if (HandleInfoPanel()) return;   // sin interacción mientras el panel está abierto
+
+        GameState state = GameState.Instance;
+        if (state == null) return;
+
+        if (state.Mode == GameMode.InfoPanel)
+        {
+            if (Input.GetKeyDown(infoKey)) CloseInfoPanel();   // Esc lo gestiona GameState
+            return;
+        }
+
+        // Sin interacción con la pausa o una pantalla abiertas, ni con el clic o la tecla que acaba de cerrarlas.
+        if (!state.CanPlay) return;
+
+        if (Input.GetKeyDown(infoKey) && TryOpenInfoPanel()) return;
 
         UpdateTarget();
         if (Input.GetMouseButtonDown(GrabButton)) OnGrabPressed();
@@ -242,35 +254,31 @@ public class PlayerInteractor : MonoBehaviour
 
     // ───────────────────────── Panel de información y pista ─────────────────────────
 
-    // Devuelve true si el panel de información está abierto (o se acaba de abrir).
-    private bool HandleInfoPanel()
+    // Abre el panel del objeto que se mira. Devuelve true si se abrió.
+    private bool TryOpenInfoPanel()
     {
         HUDController hud = HUDController.Instance;
-        if (hud == null) return false;
+        InformationObject info = GetInfoUnderCrosshair();
+        if (hud == null || info == null) return false;
+        if (!GameState.Instance.Open(GameMode.InfoPanel, HideInfoPanel)) return false;
 
-        if (hud.IsPanelOpen())
-        {
-            if (Input.GetKeyDown(infoKey) || Input.GetKeyDown(KeyCode.Escape))
-            {
-                hud.CloseInfoPanel();
-                SetCrosshairVisible(true);
-                StartCoroutine(LockCursorAtEndOfFrame());
-            }
-            return true;
-        }
+        SetTarget(null);
+        hud.OpenInfoPanel(info.displayName, info.size, info.specifications);
+        SetCrosshairVisible(false);
+        return true;
+    }
 
-        if (Input.GetKeyDown(infoKey))
-        {
-            InformationObject info = GetInfoUnderCrosshair();
-            if (info != null)
-            {
-                hud.OpenInfoPanel(info.displayName, info.size, info.specifications);
-                SetCrosshairVisible(false);
-                UnlockCursor();
-                return true;
-            }
-        }
-        return false;
+    private void CloseInfoPanel()
+    {
+        HideInfoPanel();
+        GameState.Current?.Close(GameMode.InfoPanel);
+    }
+
+    // Solo oculta la interfaz. GameState la llama también al pulsar Esc o si la ficha reemplaza al panel.
+    private void HideInfoPanel()
+    {
+        if (HUDController.Instance != null) HUDController.Instance.CloseInfoPanel();
+        SetCrosshairVisible(true);
     }
 
     private void UpdateStepInstruction()
@@ -300,27 +308,5 @@ public class PlayerInteractor : MonoBehaviour
     private void SetCrosshairVisible(bool isVisible)
     {
         if (crosshair != null) crosshair.gameObject.SetActive(isVisible);
-    }
-
-    // ───────────────────────── Cursor ─────────────────────────
-
-    private static void LockCursor()
-    {
-        Time.timeScale = 1f;
-        Cursor.lockState = CursorLockMode.Locked;
-        Cursor.visible = false;
-    }
-
-    private static void UnlockCursor()
-    {
-        Time.timeScale = 0f;
-        Cursor.lockState = CursorLockMode.None;
-        Cursor.visible = true;
-    }
-
-    private static IEnumerator LockCursorAtEndOfFrame()
-    {
-        yield return new WaitForEndOfFrame();
-        LockCursor();
     }
 }

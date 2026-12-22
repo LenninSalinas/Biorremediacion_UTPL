@@ -94,15 +94,13 @@ public class HUDController : MonoBehaviour
         }
     }
 
+    // Solo oculta el panel: la pausa y el cursor los gestiona GameState.
     public void CloseInfoPanel()
     {
         if (infoPanel != null)
         {
             infoPanel.SetActive(false);
         }
-
-        Cursor.lockState = CursorLockMode.Locked;
-        Cursor.visible = false;
     }
 
     public bool IsPanelOpen() => infoPanel != null && infoPanel.activeSelf;
