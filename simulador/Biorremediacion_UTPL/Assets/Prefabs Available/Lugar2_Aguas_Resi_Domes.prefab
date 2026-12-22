@@ -121,7 +121,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 10b8d1a9ab676c942b75327806de6812, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  basePH: 7.5
-  baseO2: 8.2
-  baseConductividad: 300
-  rangoVariacion: 0.1
+  basePh: 7.5
+  baseDissolvedOxygen: 8.2
+  baseConductivity: 300
+  phVariation: 0.1
+  dissolvedOxygenVariation: 0.3
+  conductivityVariation: 20

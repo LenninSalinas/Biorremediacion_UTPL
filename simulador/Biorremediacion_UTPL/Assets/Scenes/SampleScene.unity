@@ -5411,20 +5411,28 @@ PrefabInstance:
     m_TransformParent: {fileID: 0}
     m_Modifications:
     - target: {fileID: 3298417082171110254, guid: cbd4377c68a2c4f4cbed6384e44888ec, type: 3}
-      propertyPath: baseO2
+      propertyPath: basePh
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 3298417082171110254, guid: cbd4377c68a2c4f4cbed6384e44888ec, type: 3}
+      propertyPath: phVariation
+      value: 0.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 3298417082171110254, guid: cbd4377c68a2c4f4cbed6384e44888ec, type: 3}
+      propertyPath: baseDissolvedOxygen
       value: 2.8
       objectReference: {fileID: 0}
     - target: {fileID: 3298417082171110254, guid: cbd4377c68a2c4f4cbed6384e44888ec, type: 3}
-      propertyPath: basePH
-      value: 3.5
+      propertyPath: dissolvedOxygenVariation
+      value: 0.4
       objectReference: {fileID: 0}
     - target: {fileID: 3298417082171110254, guid: cbd4377c68a2c4f4cbed6384e44888ec, type: 3}
-      propertyPath: rangoVariacion
-      value: 0.3
-      objectReference: {fileID: 0}
-    - target: {fileID: 3298417082171110254, guid: cbd4377c68a2c4f4cbed6384e44888ec, type: 3}
-      propertyPath: baseConductividad
+      propertyPath: baseConductivity
       value: 2200
+      objectReference: {fileID: 0}
+    - target: {fileID: 3298417082171110254, guid: cbd4377c68a2c4f4cbed6384e44888ec, type: 3}
+      propertyPath: conductivityVariation
+      value: 150
       objectReference: {fileID: 0}
     - target: {fileID: 3533794207955939625, guid: cbd4377c68a2c4f4cbed6384e44888ec, type: 3}
       propertyPath: m_Name
@@ -5654,20 +5662,28 @@ PrefabInstance:
     m_TransformParent: {fileID: 0}
     m_Modifications:
     - target: {fileID: 2567418625521982775, guid: 501ca969cbb86fa4d8f304ddce65db4b, type: 3}
-      propertyPath: baseO2
-      value: 9
+      propertyPath: basePh
+      value: 7
       objectReference: {fileID: 0}
     - target: {fileID: 2567418625521982775, guid: 501ca969cbb86fa4d8f304ddce65db4b, type: 3}
-      propertyPath: basePH
-      value: 7.2
+      propertyPath: phVariation
+      value: 0.2
       objectReference: {fileID: 0}
     - target: {fileID: 2567418625521982775, guid: 501ca969cbb86fa4d8f304ddce65db4b, type: 3}
-      propertyPath: rangoVariacion
-      value: 0.05
+      propertyPath: baseDissolvedOxygen
+      value: 8
       objectReference: {fileID: 0}
     - target: {fileID: 2567418625521982775, guid: 501ca969cbb86fa4d8f304ddce65db4b, type: 3}
-      propertyPath: baseConductividad
+      propertyPath: dissolvedOxygenVariation
+      value: 0.3
+      objectReference: {fileID: 0}
+    - target: {fileID: 2567418625521982775, guid: 501ca969cbb86fa4d8f304ddce65db4b, type: 3}
+      propertyPath: baseConductivity
       value: 80
+      objectReference: {fileID: 0}
+    - target: {fileID: 2567418625521982775, guid: 501ca969cbb86fa4d8f304ddce65db4b, type: 3}
+      propertyPath: conductivityVariation
+      value: 10
       objectReference: {fileID: 0}
     - target: {fileID: 5419171751862612288, guid: 501ca969cbb86fa4d8f304ddce65db4b, type: 3}
       propertyPath: m_LocalPosition.x
@@ -6151,20 +6167,28 @@ PrefabInstance:
       value: "Lugar4_Agricultura_Ganader\xEDa"
       objectReference: {fileID: 0}
     - target: {fileID: 5888791554201157604, guid: 4a8a81375d8c3d14fa5aef386d967af2, type: 3}
-      propertyPath: baseO2
-      value: 4.5
-      objectReference: {fileID: 0}
-    - target: {fileID: 5888791554201157604, guid: 4a8a81375d8c3d14fa5aef386d967af2, type: 3}
-      propertyPath: basePH
+      propertyPath: basePh
       value: 7.8
       objectReference: {fileID: 0}
     - target: {fileID: 5888791554201157604, guid: 4a8a81375d8c3d14fa5aef386d967af2, type: 3}
-      propertyPath: rangoVariacion
-      value: 0.15
+      propertyPath: phVariation
+      value: 0.2
       objectReference: {fileID: 0}
     - target: {fileID: 5888791554201157604, guid: 4a8a81375d8c3d14fa5aef386d967af2, type: 3}
-      propertyPath: baseConductividad
+      propertyPath: baseDissolvedOxygen
+      value: 4.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 5888791554201157604, guid: 4a8a81375d8c3d14fa5aef386d967af2, type: 3}
+      propertyPath: dissolvedOxygenVariation
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 5888791554201157604, guid: 4a8a81375d8c3d14fa5aef386d967af2, type: 3}
+      propertyPath: baseConductivity
       value: 600
+      objectReference: {fileID: 0}
+    - target: {fileID: 5888791554201157604, guid: 4a8a81375d8c3d14fa5aef386d967af2, type: 3}
+      propertyPath: conductivityVariation
+      value: 50
       objectReference: {fileID: 0}
     - target: {fileID: 9189260747781675154, guid: 4a8a81375d8c3d14fa5aef386d967af2, type: 3}
       propertyPath: m_LocalPosition.x
@@ -6337,8 +6361,28 @@ PrefabInstance:
       value: 0.28705317
       objectReference: {fileID: 0}
     - target: {fileID: 3948548165739107615, guid: 339e83739e3e0bd4fbfa08108b8bc1bd, type: 3}
-      propertyPath: baseConductividad
+      propertyPath: basePh
+      value: 7.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 3948548165739107615, guid: 339e83739e3e0bd4fbfa08108b8bc1bd, type: 3}
+      propertyPath: phVariation
+      value: 0.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 3948548165739107615, guid: 339e83739e3e0bd4fbfa08108b8bc1bd, type: 3}
+      propertyPath: baseDissolvedOxygen
+      value: 7.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 3948548165739107615, guid: 339e83739e3e0bd4fbfa08108b8bc1bd, type: 3}
+      propertyPath: dissolvedOxygenVariation
+      value: 0.3
+      objectReference: {fileID: 0}
+    - target: {fileID: 3948548165739107615, guid: 339e83739e3e0bd4fbfa08108b8bc1bd, type: 3}
+      propertyPath: baseConductivity
       value: 250
+      objectReference: {fileID: 0}
+    - target: {fileID: 3948548165739107615, guid: 339e83739e3e0bd4fbfa08108b8bc1bd, type: 3}
+      propertyPath: conductivityVariation
+      value: 20
       objectReference: {fileID: 0}
     - target: {fileID: 4308853098410885559, guid: 339e83739e3e0bd4fbfa08108b8bc1bd, type: 3}
       propertyPath: m_LocalPosition.x
@@ -6442,20 +6486,28 @@ PrefabInstance:
       value: Lugar2_Aguas_Resi_Domes
       objectReference: {fileID: 0}
     - target: {fileID: 8789196150853395196, guid: 48a05063e98ea16498488ad74fe55a23, type: 3}
-      propertyPath: baseO2
-      value: 1.5
+      propertyPath: basePh
+      value: 7.2
       objectReference: {fileID: 0}
     - target: {fileID: 8789196150853395196, guid: 48a05063e98ea16498488ad74fe55a23, type: 3}
-      propertyPath: basePH
-      value: 6.8
+      propertyPath: phVariation
+      value: 0.3
       objectReference: {fileID: 0}
     - target: {fileID: 8789196150853395196, guid: 48a05063e98ea16498488ad74fe55a23, type: 3}
-      propertyPath: rangoVariacion
-      value: 0.2
+      propertyPath: baseDissolvedOxygen
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 8789196150853395196, guid: 48a05063e98ea16498488ad74fe55a23, type: 3}
-      propertyPath: baseConductividad
+      propertyPath: dissolvedOxygenVariation
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 8789196150853395196, guid: 48a05063e98ea16498488ad74fe55a23, type: 3}
+      propertyPath: baseConductivity
       value: 950
+      objectReference: {fileID: 0}
+    - target: {fileID: 8789196150853395196, guid: 48a05063e98ea16498488ad74fe55a23, type: 3}
+      propertyPath: conductivityVariation
+      value: 80
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
