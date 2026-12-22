@@ -42,9 +42,7 @@ public class Movement : MonoBehaviour
 
     void Start()
     {
-        Cursor.lockState = CursorLockMode.Locked;
-        Cursor.visible = false;
-
+        // El cursor lo bloquea GameState al empezar la exploración.
         rb = GetComponent<Rigidbody>();
         rb.freezeRotation = true;
         // Evita hundirse en los colliders al caminar o saltar contra ellos.
@@ -74,7 +72,7 @@ public class Movement : MonoBehaviour
 
     void Update()
     {
-        // Con el juego en pausa (formulario o panel de información abiertos) la cámara no gira ni se salta.
+        // Con el juego en pausa (pausa, ficha o panel de información abiertos) la cámara no gira ni se salta.
         if (Time.timeScale == 0f) return;
 
         // El movimiento del ratón ya viene medido por cuadro, por eso no se multiplica por Time.deltaTime

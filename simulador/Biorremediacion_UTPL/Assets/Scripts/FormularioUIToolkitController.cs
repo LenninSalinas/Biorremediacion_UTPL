@@ -33,6 +33,9 @@ public class FormularioUIToolkitController : MonoBehaviour
             docScrollView = root.Q<ScrollView>("doc-scrollview");
             primerCampoInput = root.Q<TextField>("proyecto-field");
 
+            // La raíz ocupa toda la pantalla: que no capture los clics (p. ej. los del menú de pausa).
+            // Los campos y botones de la ficha siguen recibiendo clics.
+            root.pickingMode = PickingMode.Ignore;
             root.style.justifyContent = Justify.Center;
             root.style.alignItems = Align.Center;
 
@@ -63,20 +66,33 @@ public class FormularioUIToolkitController : MonoBehaviour
         FocusController focusCtrl = root.focusController;
         bool escribiendoEnInput = focusCtrl != null && focusCtrl.focusedElement is TextField;
 
+        // Esc lo gestiona GameState: llama a CerrarFormulario.
         if (estaEnZona && Input.GetKeyDown(teclaAbrir) && !escribiendoEnInput)
         {
             if (!formularioAbierto) AbrirFormulario();
             else CerrarFormulario();
         }
 
-        if (formularioAbierto && Input.GetKeyDown(KeyCode.Escape))
-        {
-            CerrarFormulario();
-        }
+        ActualizarPistaF();
+    }
+
+    // La pista [F] solo se ve explorando dentro de una zona (no sobre la pausa ni sobre el panel de información).
+    private void ActualizarPistaF()
+    {
+        if (promptFLabel == null || formularioAbierto) return;
+
+        GameState estado = GameState.Current;
+        bool explorando = estado == null || estado.Mode == GameMode.Exploration;
+        DisplayStyle mostrar = estaEnZona && explorando ? DisplayStyle.Flex : DisplayStyle.None;
+        promptFLabel.style.display = mostrar;
+        root.style.display = mostrar;
     }
 
     public void AbrirFormulario()
     {
+        if (formularioAbierto || root == null) return;
+        // Pausa el juego y libera el cursor; si el panel de información estaba abierto, lo cierra.
+        if (!GameState.Instance.Open(GameMode.RecordForm, CerrarFormulario)) return;
 
         formularioAbierto = true;
         root.style.display = DisplayStyle.Flex;
@@ -90,16 +106,20 @@ public class FormularioUIToolkitController : MonoBehaviour
         if (promptFLabel != null) promptFLabel.style.display = DisplayStyle.None;
         if (promptEscLabel != null) promptEscLabel.style.display = DisplayStyle.Flex;
 
-        Time.timeScale = 0f;
-        UnityEngine.Cursor.lockState = UnityEngine.CursorLockMode.None;
-        UnityEngine.Cursor.visible = true;
-
         StartCoroutine(EnfocarPrimerCampo());
     }
 
+    // Si la ficha no está abierta no hace nada (así salir de la zona con el panel abierto no reanuda el juego).
     public void CerrarFormulario()
     {
+        if (!formularioAbierto) return;
+
         formularioAbierto = false;
+
+        // Que ningún campo se quede con el foco: si no, la tecla F no volvería a abrir la ficha.
+        Focusable enfocado = root.focusController?.focusedElement;
+        if (enfocado != null) enfocado.Blur();
+
         OcultarFormulario();
 
         if (estaEnZona && promptFLabel != null)
@@ -108,9 +128,7 @@ public class FormularioUIToolkitController : MonoBehaviour
             promptFLabel.style.display = DisplayStyle.Flex;
         }
 
-        Time.timeScale = 1f;
-        UnityEngine.Cursor.lockState = CursorLockMode.Locked;
-        UnityEngine.Cursor.visible = false;
+        GameState.Current?.Close(GameMode.RecordForm);
     }
 
     private void OcultarFormulario()
@@ -170,7 +188,8 @@ public class FormularioUIToolkitController : MonoBehaviour
             zonaActual = null;
 
             if (promptFLabel != null) promptFLabel.style.display = DisplayStyle.None;
-            CerrarFormulario();
+            if (formularioAbierto) CerrarFormulario();
+            else OcultarFormulario();
         }
     }
     private IEnumerator EnfocarPrimerCampo()
