@@ -3,39 +3,39 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login - Biorremediación UTPL</title>
+    <title>Simulador de Biorremediación - UTPL</title>
 
-    <link rel="stylesheet" href="css/style.css">
-    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+    <link rel="preload" href="fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="prefetch" href="login.html">
+    <link rel="stylesheet" href="css/base/paisaje.css">
+    <link rel="stylesheet" href="css/pages/bienvenida.css">
+    <script type="module" src="js/pages/bienvenidaController.mjs"></script>
 </head>
 <body>
-    <div class="login-wrapper">
+    <main class="portada">
 
-        <div class="logo-container">
-            <img src = "imgs/Logo UTPL.png" alt="Logo UTPL" class="logo-utpl">
+        <!-- Paisaje: el agua está contaminada y se limpia al ingresar -->
+        <div class="paisaje" aria-hidden="true">
+            <div class="agua-turbia"></div>
         </div>
 
-        <div class="form-container">
-            
-            <div class="input-group">
-                <span class="icon"><i class='bx bx-user'></i></span>
-                <input type="email" id="inputCorreo" placeholder="Correo Institucional" autocomplete="off">
-            </div>
+        <div class="presentacion">
+            <img src="imgs/Logo UTPL.png" alt="UTPL, La Universidad Católica de Loja" class="logo" width="373" height="150">
+            <h1>Simulador de Biorremediación</h1>
+            <p class="descripcion">Explora cómo funciona la biorremediación en un entorno virtual.</p>
+            <a id="btnIngresar" href="login.html" class="btn-ingresar">Ingresar al simulador</a>
 
-            <div class="input-group">
-                <span class="icon"><i class='bx bx-lock-alt'></i></span>
-                <input type="password" id="inputClave" placeholder="**********">
-                <span class="toggle-password" id="btnToggleClave"><i class='bx bx-show'></i></span>
-            </div>
-
-            <p id="mensajeError" class="error-text"></p>
-
-            <button id="btnIniciarSesion" class="btn-primary">Iniciar Sesión</button>
+            <details class="creditos">
+                <summary>Créditos <span class="flecha" aria-hidden="true">↓</span></summary>
+                <dl>
+                    <dt>Desarrolladores:</dt>
+                    <dd>Jefferson Sánchez</dd>
+                    <dd>Lennin Salinas</dd>
+                    <dt>Director del Proyecto:</dt>
+                    <dd>Daniel Granda</dd>
+                </dl>
+            </details>
         </div>
-    </div>
-
-    <script src="js/apiService.js"></script>
-    <script src="js/loginController.js"></script>
-
+    </main>
 </body>
 </html>

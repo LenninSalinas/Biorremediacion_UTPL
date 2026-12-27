@@ -6,13 +6,8 @@
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
 }
 
-/* El fondo principal */
+/* El fondo principal está en paisaje.css, compartido con la bienvenida */
 body {
-    background-image: url('../imgs/Login.png'); 
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
-    
     /* Esto centra todo el panel en medio de la pantalla */
     height: 100vh;
     display: flex;
@@ -28,6 +23,26 @@ body {
     width: 100%;
     max-width: 450px;
     padding: 20px;
+    position: relative;
+    z-index: 1;
+}
+
+/* Se anima cada panel y no el contenedor: si no, se pierde el desenfoque del fondo */
+.logo-container,
+.form-container {
+    animation: aparecer 0.7s ease backwards;
+}
+
+/* Continúa el desvanecido de la bienvenida */
+@keyframes aparecer {
+    from { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .logo-container,
+    .form-container {
+        animation: none;
+    }
 }
 
 /* Estilos del Logo UTPL */
