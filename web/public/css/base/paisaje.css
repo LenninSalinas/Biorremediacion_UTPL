@@ -1,0 +1,45 @@
+/* Paisaje compartido por la bienvenida y el login.
+   Tiene que verse idéntico en ambas para que el fondo no salte al cambiar de página. */
+
+/* Radio del agua ya limpia; registrado para poder animarlo */
+@property --limpio {
+    syntax: '<percentage>';
+    inherits: false;
+    initial-value: -22%;
+}
+
+/* Fijo y con 100vw: mide lo mismo aunque una página tenga barra de desplazamiento y la otra no */
+.paisaje {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    height: 100lvh;
+    background-image: url('../../imgs/bienvenida-fondo.webp');
+}
+
+.paisaje,
+.agua-turbia {
+    background-size: cover;
+    background-position: center 40%;
+}
+
+/* Solo el agua contaminada, encima del paisaje limpio.
+   La máscara la borra en círculo desde la cascada. */
+.agua-turbia {
+    position: absolute;
+    inset: 0;
+    background-image: url('../../imgs/bienvenida-agua-turbia.webp');
+    -webkit-mask-image: radial-gradient(circle farthest-corner at 86% 28%, transparent var(--limpio), #000 calc(var(--limpio) + 22%));
+    mask-image: radial-gradient(circle farthest-corner at 86% 28%, transparent var(--limpio), #000 calc(var(--limpio) + 22%));
+}
+
+/* La duración debe coincidir con DURACION_MS de bienvenidaController.mjs */
+.ingresando .agua-turbia {
+    animation: limpiar-agua 2.6s ease-in-out forwards;
+}
+
+@keyframes limpiar-agua {
+    to { --limpio: 100%; }
+}
