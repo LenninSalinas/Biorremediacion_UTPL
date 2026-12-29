@@ -1,0 +1,484 @@
+@font-face {
+    font-family: 'Bricolage Grotesque';
+    src: url('../../fonts/bricolage-grotesque.woff2') format('woff2');
+    font-weight: 200 800;
+    font-display: swap;
+}
+
+:root {
+    --azul-utpl: #004170;      /* azul del logo */
+    --azul-profundo: #002a49;
+    --amarillo-utpl: #f6b91a;  /* amarillo del escudo */
+    --cielo: #d3e8f3;
+    --espuma: #eef7fb;
+    --linea: #b3d0e0;
+
+    --alto-cabecera: 64px;
+    --alto-barra: 52px;
+    --espacio: 20px;
+
+    /* Ancho máximo del juego (16:9) para que siempre quepa entero en la ventana */
+    --ancho-juego: max(320px, calc((100svh - var(--alto-cabecera) - var(--alto-barra) - var(--espacio) * 2) * 16 / 9));
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+body {
+    min-height: 100vh;
+    font-family: 'Bricolage Grotesque', 'Segoe UI', Tahoma, sans-serif;
+    font-size: 1rem;
+    line-height: 1.4;
+    color: var(--azul-profundo);
+    background: var(--cielo);
+}
+
+button {
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+}
+
+svg {
+    width: 22px;
+    height: 22px;
+    flex-shrink: 0;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+:focus-visible {
+    outline: 3px solid var(--azul-utpl);
+    outline-offset: 2px;
+}
+
+/* ---------- Comprobación de la sesión ---------- */
+
+.estado-sesion {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    padding: 24px;
+    text-align: center;
+    font-size: 1.2rem;
+    font-weight: 600;
+}
+
+/* ---------- Cabecera ---------- */
+
+.cabecera {
+    height: var(--alto-cabecera);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 0 var(--espacio);
+    background: var(--azul-utpl);
+    color: #fff;
+}
+
+.logo {
+    height: 48px;
+    width: auto;
+}
+
+h1 {
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1.1;
+}
+
+.menu-usuario {
+    position: relative;
+    margin-left: auto;
+}
+
+.menu-usuario summary {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 5px 12px 5px 5px;
+    border-radius: 24px;
+    background: var(--azul-profundo);
+    font-weight: 600;
+    cursor: pointer;
+    list-style: none;
+}
+
+.menu-usuario summary::-webkit-details-marker {
+    display: none;
+}
+
+.cabecera :focus-visible {
+    outline-color: var(--amarillo-utpl);
+}
+
+.iniciales {
+    width: 36px;
+    height: 36px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--amarillo-utpl);
+    color: var(--azul-profundo);
+    font-size: 0.95rem;
+    font-weight: 800;
+}
+
+.nombre-usuario {
+    max-width: 220px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.flecha {
+    width: 18px;
+    height: 18px;
+    transition: transform 0.2s ease;
+}
+
+.menu-usuario[open] .flecha {
+    transform: rotate(180deg);
+}
+
+.menu-opciones {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 8px);
+    z-index: 10;
+    min-width: 180px;
+    padding: 6px;
+    border-radius: 10px;
+    background: #fff;
+    color: var(--azul-profundo);
+    box-shadow: 0 8px 24px rgba(0, 42, 73, 0.3);
+}
+
+.menu-opciones button {
+    width: 100%;
+    padding: 10px 12px;
+    border: 0;
+    border-radius: 6px;
+    background: none;
+    text-align: left;
+    font-weight: 600;
+}
+
+.menu-opciones button:hover {
+    background: var(--espuma);
+}
+
+.menu-opciones button:focus-visible {
+    outline-color: var(--azul-utpl);
+}
+
+.mensaje-error:not(:empty) {
+    margin: 12px var(--espacio) 0;
+    padding: 10px 16px;
+    border-radius: 8px;
+    background: #8f1d1d;
+    color: #fff;
+    font-weight: 600;
+}
+
+/* ---------- Tablero: controles, juego, controles ---------- */
+
+.tablero {
+    display: grid;
+    grid-template-columns: 236px minmax(0, var(--ancho-juego)) 276px;
+    grid-template-areas:
+        "movimiento juego herramientas"
+        ".          descripcion .";
+    justify-content: center;
+    gap: var(--espacio);
+    padding: var(--espacio);
+}
+
+.panel,
+.descripcion {
+    border-radius: 14px;
+    background: #fff;
+}
+
+.panel {
+    padding: 16px 18px;
+}
+
+.panel h2,
+.descripcion h2 {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--azul-utpl);
+}
+
+.panel-movimiento { grid-area: movimiento; }
+.panel-herramientas { grid-area: herramientas; }
+
+.controles {
+    list-style: none;
+    margin-top: 6px;
+}
+
+.controles li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 9px 0;
+    font-weight: 500;
+    line-height: 1.25;
+}
+
+.controles li + li {
+    border-top: 1px solid var(--cielo);
+}
+
+.controles small {
+    display: block;
+    margin-top: 2px;
+    font-size: 0.85rem;
+    font-weight: 400;
+    color: #3f5f75;
+}
+
+kbd {
+    flex-shrink: 0;
+    min-width: 34px;
+    padding: 5px 9px;
+    border: 1px solid var(--linea);
+    border-bottom-width: 3px;
+    border-radius: 7px;
+    background: var(--espuma);
+    color: var(--azul-utpl);
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 700;
+    line-height: 1.2;
+    text-align: center;
+}
+
+.grupo-teclas {
+    display: flex;
+    gap: 5px;
+}
+
+.teclas-wasd {
+    display: grid;
+    grid-template-columns: repeat(3, 42px);
+    grid-template-areas:
+        ". w ."
+        "a s d"
+        "t t t";
+    justify-content: center;
+    gap: 5px;
+    margin: 14px 0 8px;
+    text-align: center;
+    font-weight: 500;
+}
+
+.teclas-wasd kbd { padding: 9px 0; }
+.teclas-wasd .w { grid-area: w; }
+.teclas-wasd .a { grid-area: a; }
+.teclas-wasd .s { grid-area: s; }
+.teclas-wasd .d { grid-area: d; }
+.teclas-wasd span { grid-area: t; margin-top: 3px; }
+
+/* ---------- Juego ---------- */
+
+.juego {
+    grid-area: juego;
+    align-self: start;
+    width: 100%;
+    max-width: var(--ancho-juego);
+    border-radius: 14px;
+    overflow: hidden;
+    background: var(--azul-profundo);
+}
+
+.zona-juego {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    display: grid;
+    place-items: center;
+    background: var(--azul-profundo) url('../../imgs/bienvenida-fondo.webp') center 40% / cover;
+}
+
+/* El canvas de Unity ocupará todo el recuadro */
+.zona-juego canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.zona-juego:fullscreen {
+    width: 100vw;
+    height: 100vh;
+    aspect-ratio: auto;
+}
+
+.btn-principal {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 28px;
+    border: 0;
+    border-radius: 8px;
+    background: var(--amarillo-utpl);
+    color: var(--azul-profundo);
+    font-size: 1.15rem;
+    font-weight: 700;
+    text-decoration: none;
+    box-shadow: 0 5px 0 #b57f00;
+}
+
+.btn-principal svg {
+    fill: currentColor;
+}
+
+.btn-principal:hover {
+    background: #ffca3d;
+}
+
+.btn-principal:active {
+    transform: translateY(4px);
+    box-shadow: 0 1px 0 #b57f00;
+}
+
+.barra-juego {
+    height: var(--alto-barra);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 0 8px;
+    color: #fff;
+}
+
+.btn-barra {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    font-size: 0.95rem;
+    font-weight: 600;
+}
+
+.btn-barra:hover:not(:disabled) {
+    background: var(--azul-utpl);
+}
+
+.btn-barra:focus-visible {
+    outline-color: var(--amarillo-utpl);
+}
+
+.btn-barra:disabled {
+    color: #8fb0c6;
+    cursor: not-allowed;
+}
+
+.descripcion {
+    grid-area: descripcion;
+    padding: 18px 22px;
+}
+
+.descripcion p {
+    margin-top: 6px;
+    max-width: 72ch;
+    line-height: 1.55;
+}
+
+.descripcion .aviso-tactil {
+    display: none;
+    font-weight: 700;
+}
+
+/* ---------- Juego ampliado: sin paneles ---------- */
+
+.sin-paneles {
+    grid-template-columns: minmax(0, var(--ancho-juego));
+    grid-template-areas:
+        "juego"
+        "descripcion";
+}
+
+.sin-paneles .panel {
+    display: none;
+}
+
+/* ---------- Pantallas pequeñas: el juego primero, los controles debajo ---------- */
+
+@media (max-width: 1180px) {
+    :root {
+        --alto-cabecera: 56px;
+        --espacio: 12px;
+    }
+
+    .logo {
+        height: 42px;
+    }
+
+    .tablero:not(.sin-paneles) {
+        grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+        grid-template-areas:
+            "juego       juego"
+            "movimiento  herramientas"
+            "descripcion descripcion";
+    }
+
+    .juego {
+        justify-self: center;
+    }
+}
+
+@media (max-width: 640px) {
+    h1 {
+        display: none;
+    }
+
+    .nombre-usuario {
+        max-width: 150px;
+    }
+
+    .tablero:not(.sin-paneles) {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas:
+            "juego"
+            "movimiento"
+            "herramientas"
+            "descripcion";
+    }
+
+    .btn-barra {
+        padding: 8px;
+        font-size: 0.85rem;
+    }
+}
+
+/* Celulares y tabletas: el juego necesita teclado y ratón */
+@media (hover: none) and (pointer: coarse) {
+    .descripcion .aviso-tactil {
+        display: block;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .flecha {
+        transition: none;
+    }
+}
