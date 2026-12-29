@@ -1,9 +1,16 @@
+@font-face {
+    font-family: 'Bricolage Grotesque';
+    src: url('../../fonts/bricolage-grotesque.woff2') format('woff2');
+    font-weight: 200 800;
+    font-display: swap;
+}
+
 /* Reset básico para que se vea igual en todos los navegadores */
 * {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    font-family: 'Bricolage Grotesque', 'Segoe UI', Tahoma, sans-serif;
 }
 
 /* El fondo principal está en paisaje.css, compartido con la bienvenida */
@@ -118,19 +125,36 @@ body {
 .btn-primary {
     width: 100%;
     padding: 15px;
-    background-color: rgba(255, 255, 255, 0.85);
-    color: #333;
+    background-color: #f6b91a; /* amarillo del escudo UTPL */
+    color: #002a49;
     border: none;
-    border-radius: 5px;
-    font-size: 16px;
-    font-weight: bold;
+    border-radius: 8px;
+    font-size: 17px;
+    font-weight: 700;
     cursor: pointer;
     margin-bottom: 15px;
+    box-shadow: 0 5px 0 #b57f00;
     transition: background-color 0.3s ease;
 }
 
-.btn-primary:hover {
-    background-color: white; /* Se ilumina al pasar el mouse */
+.btn-primary:hover:not(:disabled) {
+    background-color: #ffca3d;
+}
+
+.btn-primary:active:not(:disabled) {
+    transform: translateY(4px);
+    box-shadow: 0 1px 0 #b57f00;
+}
+
+.btn-primary:focus-visible {
+    outline: 3px solid white;
+    outline-offset: 3px;
+}
+
+/* Mientras se inicia la sesión */
+.btn-primary:disabled {
+    opacity: 0.75;
+    cursor: wait;
 }
 
 .btn-secondary {
