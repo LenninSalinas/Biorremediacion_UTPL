@@ -179,3 +179,24 @@ h1 {
         transition: none;
     }
 }
+
+/* ---------- Entrada: aparece el paisaje y después el contenido ---------- */
+
+.portada .paisaje {
+    animation: aparecer 1s ease backwards;
+}
+
+.presentacion {
+    animation: aparecer 0.9s 0.6s ease backwards;
+}
+
+@keyframes aparecer {
+    from { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .portada .paisaje,
+    .presentacion {
+        animation: none;
+    }
+}
