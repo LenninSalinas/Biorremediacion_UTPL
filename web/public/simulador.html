@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador - Biorremediación UTPL</title>
+
+    <link rel="preload" href="fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="css/pages/simulador.css">
+    <script type="module" src="js/pages/simuladorController.mjs"></script>
+</head>
+<body>
+
+    <!-- Visible solo mientras se comprueba la sesión o si falla -->
+    <div id="estadoSesion" class="estado-sesion" role="status">
+        <p id="textoEstado">Comprobando tu sesión…</p>
+        <button id="btnReintentar" class="btn-principal" type="button" hidden>Reintentar</button>
+    </div>
+
+    <!-- Se muestra cuando la sesión es válida -->
+    <div id="contenido" hidden>
+
+        <header class="cabecera">
+            <img src="imgs/Logo UTPL.png" alt="UTPL" class="logo" width="373" height="150">
+            <h1>Simulador de Biorremediación</h1>
+
+            <details id="menuUsuario" class="menu-usuario">
+                <summary>
+                    <span id="inicialesUsuario" class="iniciales" aria-hidden="true"></span>
+                    <span id="nombreUsuario" class="nombre-usuario"></span>
+                    <svg class="flecha" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                </summary>
+                <div class="menu-opciones">
+                    <button id="btnCerrarSesion" type="button">Cerrar sesión</button>
+                </div>
+            </details>
+        </header>
+
+        <p id="mensajeError" class="mensaje-error" role="alert"></p>
+
+        <main id="tablero" class="tablero">
+
+            <section class="panel panel-movimiento" aria-labelledby="tituloMovimiento">
+                <h2 id="tituloMovimiento">Movimiento</h2>
+
+                <div class="teclas-wasd">
+                    <kbd class="w">W</kbd>
+                    <kbd class="a">A</kbd>
+                    <kbd class="s">S</kbd>
+                    <kbd class="d">D</kbd>
+                    <span>Desplazarse</span>
+                </div>
+
+                <ul class="controles">
+                    <li><span>Mirar</span><kbd>Ratón</kbd></li>
+                    <li><span>Saltar o subir un borde</span><kbd>Espacio</kbd></li>
+                    <li><span>Pausa</span><kbd>Esc</kbd></li>
+                </ul>
+            </section>
+
+            <section class="juego" aria-label="Simulador">
+
+                <!-- Aquí irá el canvas de Unity cuando esté la build definitiva -->
+                <div id="zonaJuego" class="zona-juego">
+                    <!-- Provisional: abre la versión publicada en itch.io -->
+                    <a id="btnEjecutar" class="btn-principal"
+                       href="https://biorremediacion-utpl.itch.io/biorremediacion"
+                       target="_blank" rel="noopener">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>
+                        Ejecutar simulador
+                    </a>
+                </div>
+
+                <div class="barra-juego">
+                    <button id="btnPaneles" class="btn-barra" type="button" aria-pressed="false">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3zM8 5v14M16 5v14"/></svg>
+                        <span id="textoPaneles">Ocultar controles</span>
+                    </button>
+
+                    <!-- Se habilitará cuando el juego cargue en esta página -->
+                    <button id="btnPantallaCompleta" class="btn-barra" type="button" disabled>
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>
+                        Pantalla completa
+                    </button>
+                </div>
+            </section>
+
+            <section class="panel panel-herramientas" aria-labelledby="tituloHerramientas">
+                <h2 id="tituloHerramientas">Herramientas</h2>
+
+                <ul class="controles">
+                    <li><span>Agarrar o soltar</span><kbd>Clic izquierdo</kbd></li>
+                    <li>
+                        <span>Acoplar o soltar la sonda
+                            <small>Con el agarrador en la mano</small></span>
+                        <kbd>Clic derecho</kbd>
+                    </li>
+                    <li>
+                        <span>Información
+                            <small>Del objeto que miras</small></span>
+                        <kbd>I</kbd>
+                    </li>
+                    <li>
+                        <span>Ficha de registro
+                            <small>Dentro de una zona de muestreo</small></span>
+                        <kbd>F</kbd>
+                    </li>
+                    <li><span>Mapa grande</span><kbd>G</kbd></li>
+                    <li>
+                        <span>Zoom del mapa
+                            <small>También con la rueda del ratón</small></span>
+                        <span class="grupo-teclas"><kbd>+</kbd><kbd>−</kbd></span>
+                    </li>
+                </ul>
+            </section>
+
+            <section class="descripcion">
+                <h2>Sobre la práctica</h2>
+                <p>Practica en primera persona el muestreo de agua para proyectos de biorremediación. Recorre los puntos de muestreo, toma muestras con la botella, mide los parámetros con el equipo multiparámetro y el agarrador telescópico, y registra tus resultados en la ficha.</p>
+                <p class="aviso-tactil">Para jugar necesitas una computadora con teclado y ratón.</p>
+            </section>
+        </main>
+    </div>
+</body>
+</html>

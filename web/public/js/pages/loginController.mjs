@@ -2,7 +2,7 @@ import { authApi } from '../api/auth.api.mjs';
 
 // Provisional: se cambiará por la página propia del simulador
 // cuando la build se sirva con URLs firmadas
-const URL_SIMULADOR = 'https://biorremediacion-utpl.itch.io/biorremediacion';
+const URL_SIMULADOR = '/simulador.html';
 
 // Capturo los elementos del html
 const formLogin = document.getElementById('formLogin');
@@ -27,6 +27,15 @@ try {
 } catch {
     // El navegador puede tener bloqueado el almacenamiento
 }
+
+// Si ya hay una sesión abierta, entra directo al simulador
+authApi.getSession()
+    .then(perfil => {
+        if (perfil) window.location.replace(URL_SIMULADOR);
+    })
+    .catch(() => {
+        // Si no se puede comprobar, queda el formulario para iniciar sesión
+    });
 
 // Mostrar/ ocultar contraseña
 btnToggleClave.addEventListener('click', () => {
@@ -78,7 +87,7 @@ formLogin.addEventListener('submit', async (evento) => {
 
         mensajeError.style.color = "#4ade80";
         mensajeError.innerText = "¡Bienvenido! Cargando simulador...";
-        window.location.assign(URL_SIMULADOR);
+        window.location.replace(URL_SIMULADOR);
 
     } catch (error) {
 
