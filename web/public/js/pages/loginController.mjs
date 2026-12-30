@@ -1,7 +1,5 @@
 import { authApi } from '../api/auth.api.mjs';
 
-// Provisional: se cambiará por la página propia del simulador
-// cuando la build se sirva con URLs firmadas
 const URL_SIMULADOR = '/simulador.html';
 
 // Capturo los elementos del html

@@ -1,4 +1,5 @@
 import { authApi } from '../api/auth.api.mjs';
+import { crearRegistroPartida } from '../unity/registroPartida.mjs';
 
 const URL_LOGIN = '/login.html';
 
@@ -18,6 +19,13 @@ const zonaJuego = document.getElementById('zonaJuego');
 const btnPaneles = document.getElementById('btnPaneles');
 const textoPaneles = document.getElementById('textoPaneles');
 const btnPantallaCompleta = document.getElementById('btnPantallaCompleta');
+
+// Escucha los avisos de Unity y registra el inicio y el fin de la práctica
+const registroPartida = crearRegistroPartida({
+    alAvisar: (mensaje) => {
+        mensajeError.textContent = mensaje;
+    }
+});
 
 function irAlLogin() {
     // replace: el botón Atrás no regresa a una página sin sesión
@@ -72,6 +80,8 @@ btnCerrarSesion.addEventListener('click', async () => {
 
     try {
 
+        // Primero se guarda la práctica: después ya no habrá sesión
+        await registroPartida.finalizar('interrumpida');
         await authApi.logout();
         irAlLogin();
 
