@@ -9,6 +9,17 @@ public class BottleFill : MonoBehaviour
     [Header("Estado")]
     public bool isFilled = false;
 
+    // La etiqueta se añade sola: no hace falta ponerla en los prefabs de las botellas.
+    public SampleLabel Label { get; private set; }
+
+    // Zona de agua que toca la botella cuando su etiqueta es de otra zona (por eso no se llena), o null.
+    public WaterZone MismatchedZone { get; private set; }
+
+    private void Awake()
+    {
+        Label = TryGetComponent(out SampleLabel label) ? label : gameObject.AddComponent<SampleLabel>();
+    }
+
     private void Start()
     {
         if (liquidMesh != null)
@@ -19,8 +30,10 @@ public class BottleFill : MonoBehaviour
 
     private void Update()
     {
-        // Si ya está llena, no volvemos a evaluar
-        if (isFilled) return;
+        MismatchedZone = null;
+
+        // Si ya está llena, no volvemos a evaluar. Sin etiqueta no se llena: se rotula antes del muestreo.
+        if (isFilled || !Label.HasLabel) return;
 
         // Comprobamos si la botella está dentro de algún Collider en este instante
         Collider[] hitColliders = Physics.OverlapSphere(transform.position, 0.1f);
@@ -30,7 +43,7 @@ public class BottleFill : MonoBehaviour
             WaterZone zona = col.GetComponent<WaterZone>();
             if (zona != null)
             {
-                FillBottle();
+                TryFill(zona);
                 break;
             }
         }
@@ -43,8 +56,17 @@ public class BottleFill : MonoBehaviour
         WaterZone zonaMuestreo = other.GetComponent<WaterZone>();
         if (zonaMuestreo != null)
         {
-            FillBottle();
+            TryFill(zonaMuestreo);
         }
+    }
+
+    // Solo se llena con el agua de la zona que dice la etiqueta.
+    private void TryFill(WaterZone zona)
+    {
+        if (!Label.HasLabel) return;
+
+        if (Label.Zone == zona) FillBottle();
+        else MismatchedZone = zona;
     }
 
     public void FillBottle()

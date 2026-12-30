@@ -25,9 +25,11 @@ public class PauseMenu : MonoBehaviour
         "<b>Espacio</b>  Saltar / subir a un borde\n" +
         "<b>Clic izquierdo</b>  Agarrar / soltar\n" +
         "<b>Clic derecho</b>  (usar solo cuando usas el agarrador) Acoplar / soltar la sonda\n" +
+        "<b>E</b>  Etiquetar la botella que llevas / cambiar su zona\n" +
         "<b>I</b>  Información del objeto que se mira\n" +
         "<b>F</b>  Ficha de registro (dentro de una zona de muestreo)\n" +
         "<b>G</b>  Mapa grande\n" +
+        "<b>L</b>  Ir al laboratorio / volver al muestreo\n" +
         "<b>+ / -</b> o <b>rueda</b>  Zoom del mapa\n" +
         "<b>Esc</b>  Cerrar la pantalla abierta / pausa";
 
@@ -121,7 +123,7 @@ public class PauseMenu : MonoBehaviour
 
     private void BuildControlsWindow(Transform root)
     {
-        RectTransform window = CreateWindow("Controles", root, new Vector2(900f, 760f));
+        RectTransform window = CreateWindow("Controles", root, new Vector2(900f, 880f));
         controlsWindow = window.gameObject;
 
         TextMeshProUGUI title = MenuUI.CreateText("Titulo", window, "Controles", 48f,
@@ -130,9 +132,9 @@ public class PauseMenu : MonoBehaviour
 
         TextMeshProUGUI list = MenuUI.CreateText("Lista", window, ControlsText, 30f, TextAlignmentOptions.TopLeft);
         list.lineSpacing = 18f;
-        MenuUI.Place(list.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -120f), new Vector2(780f, 480f));
+        MenuUI.Place(list.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -120f), new Vector2(780f, 640f));
 
-        AddButton(window, "Volver", ButtonColor, -640f, () => ShowControls(false));
+        AddButton(window, "Volver", ButtonColor, -780f, () => ShowControls(false));
         controlsWindow.SetActive(false);
     }
 

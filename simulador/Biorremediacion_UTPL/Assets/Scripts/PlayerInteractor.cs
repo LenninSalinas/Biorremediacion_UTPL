@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.Serialization;
 using UnityEngine.UI;
 
@@ -30,6 +31,11 @@ public class PlayerInteractor : MonoBehaviour
     [Header("Información")]
     [SerializeField] private KeyCode infoKey = KeyCode.I;
 
+    [Header("Muestras")]
+    [SerializeField] private KeyCode labelKey = KeyCode.E;
+    [Tooltip("Altura mínima sobre el suelo del laboratorio para que una superficie cuente como mesón.")]
+    [SerializeField, Min(0f)] private float minBenchHeight = 0.3f;
+
     private Interactable heldLeft;
     private Interactable heldRight;
     private TelescopicGrabber equippedGrabber;
@@ -38,6 +44,14 @@ public class PlayerInteractor : MonoBehaviour
     private bool hasLeftGlove;
     private bool hasRightGlove;
     private int raycastMask;
+
+    private BottleFill heldBottle;
+    private SampleCooler coolerUnderCrosshair;   // hielera del muestreo a la que se apunta
+    private SampleCooler carriedCooler;          // hielera que se lleva en las manos en el laboratorio
+    private bool inLab;
+    private float labFloorHeight;
+    private bool isAimingAtBench;
+    private Vector3 benchPoint;
 
     private string shownInstruction;
 
@@ -84,6 +98,7 @@ public class PlayerInteractor : MonoBehaviour
         if (Input.GetKeyDown(infoKey) && TryOpenInfoPanel()) return;
 
         UpdateTarget();
+        if (Input.GetKeyDown(labelKey) && heldBottle != null && !heldBottle.isFilled) heldBottle.Label.LabelNextZone();
         if (Input.GetMouseButtonDown(GrabButton)) OnGrabPressed();
         if (Input.GetMouseButtonDown(ProbeButton)) OnProbePressed();
     }
@@ -94,6 +109,8 @@ public class PlayerInteractor : MonoBehaviour
     {
         Interactable newTarget = null;
         objectUnderCrosshair = null;
+        coolerUnderCrosshair = null;
+        isAimingAtBench = false;
 
         Ray ray = playerCamera.ViewportPointToRay(ScreenCenter);
         if (Physics.Raycast(ray, out RaycastHit hit, grabDistance, raycastMask, QueryTriggerInteraction.Ignore))
@@ -102,6 +119,13 @@ public class PlayerInteractor : MonoBehaviour
             Interactable candidate = hit.collider.GetComponentInParent<Interactable>();
             if (candidate != null && IsInteractable(candidate, hit.distance))
                 newTarget = candidate;
+
+            if (!inLab) coolerUnderCrosshair = hit.collider.GetComponentInParent<SampleCooler>();
+
+            // Un mesón es cualquier superficie horizontal del laboratorio por encima del suelo.
+            isAimingAtBench = carriedCooler != null && hit.normal.y > 0.7f
+                && hit.point.y > labFloorHeight + minBenchHeight;
+            benchPoint = hit.point;
         }
 
         SetTarget(newTarget);
@@ -110,7 +134,7 @@ public class PlayerInteractor : MonoBehaviour
 
     private bool IsInteractable(Interactable candidate, float distance)
     {
-        if (candidate.IsHeld) return false;
+        if (candidate.IsHeld || carriedCooler != null) return false;
         if (!GrabSequence.Allows(CurrentStep, candidate.Type)) return false;
         if (candidate.Type.IsGlove()) return true;
 
@@ -143,6 +167,19 @@ public class PlayerInteractor : MonoBehaviour
 
     private void OnGrabPressed()
     {
+        if (carriedCooler != null)
+        {
+            if (isAimingAtBench) DeliverCooler();
+            return;
+        }
+
+        // Mirando la hielera, el clic guarda la botella o no hace nada: así no se suelta por error.
+        if (coolerUnderCrosshair != null && heldBottle != null)
+        {
+            if (SampleCooler.CanStore(heldBottle)) StoreBottle();
+            return;
+        }
+
         if (currentTarget == null)
         {
             ReleaseNext();
@@ -177,6 +214,7 @@ public class PlayerInteractor : MonoBehaviour
         if (side == HandSide.Left)
         {
             heldLeft = interactable;
+            heldBottle = interactable.GetComponent<BottleFill>();
         }
         else
         {
@@ -206,6 +244,46 @@ public class PlayerInteractor : MonoBehaviour
     {
         heldLeft.Release();
         heldLeft = null;
+        heldBottle = null;
+    }
+
+    // ───────────────────────── Hielera y laboratorio ─────────────────────────
+
+    private void StoreBottle()
+    {
+        BottleFill bottle = heldBottle;
+        SampleCooler cooler = coolerUnderCrosshair;
+        ReleaseLeft();
+        cooler.Store(bottle);
+    }
+
+    // LabSwitcher llama a estos dos métodos al ir y volver. cooler es la hielera que se lleva en las manos, o null.
+    public void EnterLab(SampleCooler cooler, float floorHeight)
+    {
+        SetTarget(null);
+        if (heldRight != null) ReleaseRight();
+        if (heldLeft != null) ReleaseLeft();
+
+        inLab = true;
+        labFloorHeight = floorHeight;
+        carriedCooler = cooler;
+        if (carriedCooler != null) carriedCooler.Carry(playerCamera.transform);
+    }
+
+    public void LeaveLab()
+    {
+        inLab = false;
+        if (carriedCooler != null) Destroy(carriedCooler.gameObject);   // sin entregar: se vuelve a crear al regresar
+        carriedCooler = null;
+    }
+
+    private void DeliverCooler()
+    {
+        carriedCooler.PlaceOn(benchPoint, playerCamera.transform.eulerAngles.y);
+        // Pasa a la escena del laboratorio, para que desaparezca con ella al volver al muestreo.
+        SceneManager.MoveGameObjectToScene(carriedCooler.gameObject, SceneManager.GetActiveScene());
+        SampleStorage.MarkDelivered(carriedCooler.transform.position, carriedCooler.transform.rotation);
+        carriedCooler = null;
     }
 
     // ───────────────────────── Clic derecho: sonda ─────────────────────────
@@ -286,11 +364,29 @@ public class PlayerInteractor : MonoBehaviour
         HUDController hud = HUDController.Instance;
         if (hud == null) return;
 
-        string instruction = GrabSequence.GetInstruction(CurrentStep, heldLeft != null);
+        string instruction = GetInstruction();
         if (instruction == shownInstruction) return;
 
         shownInstruction = instruction;
         hud.ShowStep(instruction);
+    }
+
+    private string GetInstruction()
+    {
+        if (carriedCooler != null) return "Deja la hielera sobre un mesón (clic izquierdo)";
+        if (inLab) return SampleStorage.IsDelivered ? "Muestras entregadas en el laboratorio" : string.Empty;
+        if (heldBottle != null) return GetBottleInstruction();
+        return GrabSequence.GetInstruction(CurrentStep, heldLeft != null);
+    }
+
+    private string GetBottleInstruction()
+    {
+        SampleLabel label = heldBottle.Label;
+        if (!label.HasLabel) return $"Etiqueta la botella antes de tomar la muestra: [{labelKey}]";
+        if (heldBottle.isFilled) return $"Muestra {label.Record.Code} tomada: guárdala en la hielera (clic izquierdo)";
+        if (heldBottle.MismatchedZone != null)
+            return $"Esta agua es de {heldBottle.MismatchedZone.DisplayName}, pero la etiqueta dice {label.Record.Zone}: cámbiala con [{labelKey}]";
+        return $"Etiqueta {label.Record.Code}: sumerge la botella en {label.Record.Zone} ([{labelKey}] cambiar zona)";
     }
 
     private void UpdateHint()
@@ -298,7 +394,8 @@ public class PlayerInteractor : MonoBehaviour
         HUDController hud = HUDController.Instance;
         if (hud == null) return;
 
-        if (GetInfoUnderCrosshair() != null) hud.UpdateHint($"[{infoKey}] Información");
+        if (coolerUnderCrosshair != null) hud.UpdateHint(coolerUnderCrosshair.GetHint(heldBottle));
+        else if (GetInfoUnderCrosshair() != null) hud.UpdateHint($"[{infoKey}] Información");
         else hud.HideHint();
     }
 

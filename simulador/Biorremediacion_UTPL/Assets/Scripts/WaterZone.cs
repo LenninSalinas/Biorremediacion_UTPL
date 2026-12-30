@@ -31,6 +31,26 @@ public class WaterZone : MonoBehaviour
     [Tooltip("Variación máxima de la conductividad por muestra, en µS/cm.")]
     [SerializeField, Min(0f)] private float conductivityVariation = 20f;
 
+    // Mismo nombre que en el mapa: el del MapMarker si tiene uno, o el del objeto ("Lugar1_Lago" -> "Lago").
+    public string DisplayName => TryGetComponent(out MapMarker marker) ? marker.Label : MapMarker.CleanName(name);
+
+    // Tres primeras letras, para el código de la muestra: "Lago" -> "LAG".
+    public string ShortCode
+    {
+        get
+        {
+            string zoneName = DisplayName.Replace(" ", "").ToUpperInvariant();
+            return zoneName.Length > 3 ? zoneName.Substring(0, 3) : zoneName;
+        }
+    }
+
+    // Cuenta también las desactivadas, porque el muestreo se oculta mientras se está en el laboratorio.
+    public static int CountAll() =>
+        FindObjectsByType<WaterZone>(FindObjectsInactive.Include, FindObjectsSortMode.None).Length;
+
+    public float SqrDistanceTo(Vector3 point) =>
+        TryGetComponent(out Collider area) ? area.bounds.SqrDistance(point) : (transform.position - point).sqrMagnitude;
+
     public float Sample(ProbeType type)
     {
         float value = GetBaseValue(type) + Random.Range(-GetVariation(type), GetVariation(type));
