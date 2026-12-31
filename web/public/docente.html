@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel docente - Biorremediación UTPL</title>
+
+    <link rel="preload" href="fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
+    <!-- La cabecera, los botones y los colores son los del simulador -->
+    <link rel="stylesheet" href="css/pages/simulador.css">
+    <link rel="stylesheet" href="css/pages/docente.css">
+    <script type="module" src="js/pages/docenteController.mjs"></script>
+</head>
+<body>
+
+    <!-- Visible solo mientras se comprueba la sesión o si falla -->
+    <div id="estadoSesion" class="estado-sesion" role="status">
+        <p id="textoEstado">Comprobando tu sesión…</p>
+        <button id="btnReintentar" class="btn-principal" type="button" hidden>Reintentar</button>
+    </div>
+
+    <!-- Se muestra cuando la sesión es de un docente -->
+    <div id="contenido" hidden>
+
+        <header class="cabecera">
+            <img src="imgs/Logo UTPL.png" alt="UTPL" class="logo" width="373" height="150">
+            <h1>Panel docente</h1>
+
+            <a href="simulador.html" class="btn-simulador">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>
+                Entrar al simulador
+            </a>
+
+            <details id="menuUsuario" class="menu-usuario">
+                <summary>
+                    <span id="inicialesUsuario" class="iniciales" aria-hidden="true"></span>
+                    <span id="nombreUsuario" class="nombre-usuario"></span>
+                    <svg class="flecha" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                </summary>
+                <div class="menu-opciones">
+                    <button id="btnCerrarSesion" type="button">Cerrar sesión</button>
+                </div>
+            </details>
+        </header>
+
+        <main class="panel-docente">
+
+            <div class="titulo">
+                <h2>Seguimiento de prácticas</h2>
+                <p>Estudiantes que iniciaron al menos una práctica en el simulador.</p>
+            </div>
+
+            <form id="filtros" class="tarjeta filtros" role="search">
+                <label class="campo campo-buscar">
+                    Buscar estudiante
+                    <input id="filtroBuscar" type="search" maxlength="100" placeholder="Correo institucional, cédula o nombre" autocomplete="off">
+                </label>
+                <label class="campo">
+                    Desde
+                    <input id="filtroDesde" type="date" required>
+                </label>
+                <label class="campo">
+                    Hasta
+                    <input id="filtroHasta" type="date" required>
+                </label>
+                <label class="campo">
+                    Estado
+                    <select id="filtroEstado">
+                        <option value="todas">Todas</option>
+                        <option value="terminada">Terminadas</option>
+                        <option value="interrumpida">Interrumpidas</option>
+                        <option value="en_curso">En curso</option>
+                    </select>
+                </label>
+            </form>
+
+            <p id="mensajeError" class="mensaje-error" role="alert"></p>
+
+            <div id="resultados" class="resultados" aria-busy="true">
+
+                <section class="totales" aria-label="Resumen">
+                    <div class="tarjeta total">
+                        <h3>Estudiantes que practicaron</h3>
+                        <p id="totalEstudiantes">–</p>
+                    </div>
+                    <div class="tarjeta total">
+                        <h3>Prácticas realizadas</h3>
+                        <p id="totalPracticas">–</p>
+                    </div>
+                    <div class="tarjeta total">
+                        <h3>Duración promedio</h3>
+                        <p id="duracionPromedio">–</p>
+                    </div>
+                </section>
+
+                <section class="graficos">
+                    <div class="tarjeta">
+                        <div class="grafico-titulo">
+                            <h3 id="tituloBarras">Prácticas por día</h3>
+                            <ul id="leyendaBarras" class="leyenda"></ul>
+                        </div>
+                        <div id="graficoBarras"></div>
+                    </div>
+                    <div class="tarjeta">
+                        <h3>Estado de las prácticas</h3>
+                        <div id="graficoAnillo"></div>
+                    </div>
+                </section>
+
+                <section class="tarjeta tabla-tarjeta">
+                    <div class="tabla-scroll">
+                        <table class="tabla">
+                            <caption class="solo-lector">Estudiantes. Pulsa un nombre para ver el detalle de sus prácticas.</caption>
+                            <thead>
+                                <tr>
+                                    <th scope="col">Estudiante</th>
+                                    <th scope="col">Correo</th>
+                                    <th scope="col" class="numero">Prácticas</th>
+                                    <th scope="col" class="numero">Terminadas</th>
+                                    <th scope="col" class="numero">Tiempo total</th>
+                                    <th scope="col">Última práctica</th>
+                                </tr>
+                            </thead>
+                            <tbody id="filasEstudiantes"></tbody>
+                        </table>
+                    </div>
+                    <p id="sinResultados" class="sin-resultados" hidden>No hay prácticas con estos filtros. Prueba con otras fechas o borra la búsqueda.</p>
+                    <div class="paginacion">
+                        <p id="textoPaginas" role="status"></p>
+                        <nav id="paginas" aria-label="Páginas"></nav>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- Detalle de un estudiante -->
+    <dialog id="detalle" class="detalle" aria-labelledby="detalleNombre">
+        <div class="detalle-titulo">
+            <h2 id="detalleNombre"></h2>
+            <button id="btnCerrarDetalle" type="button" aria-label="Cerrar">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+            </button>
+        </div>
+        <p id="detalleDatos" class="detalle-datos"></p>
+        <div class="tabla-scroll">
+            <table class="tabla">
+                <thead>
+                    <tr>
+                        <th scope="col">Fecha</th>
+                        <th scope="col">Inicio</th>
+                        <th scope="col">Fin</th>
+                        <th scope="col" class="numero">Duración</th>
+                        <th scope="col">Estado</th>
+                    </tr>
+                </thead>
+                <tbody id="filasDetalle"></tbody>
+            </table>
+        </div>
+    </dialog>
+</body>
+</html>

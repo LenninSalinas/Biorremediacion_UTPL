@@ -167,7 +167,9 @@ h1 {
     box-shadow: 0 8px 24px rgba(0, 42, 73, 0.3);
 }
 
+.menu-opciones a,
 .menu-opciones button {
+    display: block;
     width: 100%;
     padding: 10px 12px;
     border: 0;
@@ -175,12 +177,16 @@ h1 {
     background: none;
     text-align: left;
     font-weight: 600;
+    color: inherit;
+    text-decoration: none;
 }
 
+.menu-opciones a:hover,
 .menu-opciones button:hover {
     background: var(--espuma);
 }
 
+.menu-opciones a:focus-visible,
 .menu-opciones button:focus-visible {
     outline-color: var(--azul-utpl);
 }

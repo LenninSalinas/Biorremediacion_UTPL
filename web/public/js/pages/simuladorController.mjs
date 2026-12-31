@@ -1,5 +1,6 @@
 import { authApi } from '../api/auth.api.mjs';
 import { crearRegistroPartida } from '../unity/registroPartida.mjs';
+import { esDocente } from '../utils/rutas.mjs';
 
 const URL_LOGIN = '/login.html';
 
@@ -60,6 +61,7 @@ async function cargarSesion() {
         }
 
         mostrarUsuario(perfil);
+        document.getElementById('enlacePanel').hidden = !esDocente(perfil);
         estadoSesion.hidden = true;
         contenido.hidden = false;
 
