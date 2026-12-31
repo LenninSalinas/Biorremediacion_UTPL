@@ -1,6 +1,5 @@
 import { authApi } from '../api/auth.api.mjs';
-
-const URL_SIMULADOR = '/simulador.html';
+import { paginaInicial } from '../utils/rutas.mjs';
 
 // Capturo los elementos del html
 const formLogin = document.getElementById('formLogin');
@@ -26,10 +25,10 @@ try {
     // El navegador puede tener bloqueado el almacenamiento
 }
 
-// Si ya hay una sesión abierta, entra directo al simulador
+// Si ya hay una sesión abierta, entra directo a su página
 authApi.getSession()
     .then(perfil => {
-        if (perfil) window.location.replace(URL_SIMULADOR);
+        if (perfil) window.location.replace(paginaInicial(perfil));
     })
     .catch(() => {
         // Si no se puede comprobar, queda el formulario para iniciar sesión
@@ -81,11 +80,11 @@ formLogin.addEventListener('submit', async (evento) => {
     try {
 
         // Extraemos solo el nombre del usuario
-        await authApi.login(correo.split('@')[0], clave);
+        const perfil = await authApi.login(correo.split('@')[0], clave);
 
         mensajeError.style.color = "#4ade80";
-        mensajeError.innerText = "¡Bienvenido! Cargando simulador...";
-        window.location.replace(URL_SIMULADOR);
+        mensajeError.innerText = "¡Bienvenido! Cargando...";
+        window.location.replace(paginaInicial(perfil));
 
     } catch (error) {
 
