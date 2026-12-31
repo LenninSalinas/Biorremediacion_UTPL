@@ -1,8 +1,8 @@
-
 const express = require('express');
 
 // Importación de routers
 const authRoutes = require('./auth.routes');
+const partidasRoutes = require('./partidas.routes');
 
 // Router principal de la API
 const router = express.Router();
@@ -13,5 +13,8 @@ const router = express.Router();
 
 // Autenticación institucional
 router.use('/', authRoutes);
+
+// Inicio y fin de las prácticas en el simulador
+router.use('/partidas', partidasRoutes);
 
 module.exports = router;
