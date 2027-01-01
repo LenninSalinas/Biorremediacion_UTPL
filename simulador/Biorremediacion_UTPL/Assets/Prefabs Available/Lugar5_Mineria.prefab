@@ -1,6 +1,6 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
---- !u!1 &3533794207955939625
+--- !u!1 &3955181349830548640
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -8,11 +8,11 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 3945225903995699671}
-  - component: {fileID: 8341359553705001913}
-  - component: {fileID: 7098019676170913079}
-  - component: {fileID: 4536831560048342056}
-  - component: {fileID: 3298417082171110254}
+  - component: {fileID: 5922918097761178011}
+  - component: {fileID: 2954935031807693597}
+  - component: {fileID: 2938457963113506360}
+  - component: {fileID: 6897604922322407024}
+  - component: {fileID: 3434151867294208134}
   m_Layer: 0
   m_Name: Lugar5_Mineria
   m_TagString: Water
@@ -20,36 +20,36 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &3945225903995699671
+--- !u!4 &5922918097761178011
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3533794207955939625}
+  m_GameObject: {fileID: 3955181349830548640}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.007220508, y: -0.08797619, z: 0.05651916, w: 0.99449164}
-  m_LocalPosition: {x: -62.3, y: 17.9, z: 168}
-  m_LocalScale: {x: 5, y: 12, z: 60}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 149.94, y: 17.5, z: -93.56}
+  m_LocalScale: {x: 5, y: 5, z: 60}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 1.393, y: -10.033, z: 6.383}
---- !u!33 &8341359553705001913
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!33 &2954935031807693597
 MeshFilter:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3533794207955939625}
+  m_GameObject: {fileID: 3955181349830548640}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
---- !u!23 &7098019676170913079
+--- !u!23 &2938457963113506360
 MeshRenderer:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3533794207955939625}
+  m_GameObject: {fileID: 3955181349830548640}
   m_Enabled: 0
   m_CastShadows: 1
   m_ReceiveShadows: 1
@@ -88,13 +88,13 @@ MeshRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!65 &4536831560048342056
+--- !u!65 &6897604922322407024
 BoxCollider:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3533794207955939625}
+  m_GameObject: {fileID: 3955181349830548640}
   m_Material: {fileID: 0}
   m_IncludeLayers:
     serializedVersion: 2
@@ -107,23 +107,26 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 1, y: 1.3175594, z: 1}
-  m_Center: {x: -2.3917418e-10, y: 0.158779, z: 1.6739634e-11}
---- !u!114 &3298417082171110254
+  m_Size: {x: 4.1694856, y: 1.0393165, z: 0.46388736}
+  m_Center: {x: 0.39682466, y: 0.26111987, z: -0.38184386}
+--- !u!114 &3434151867294208134
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3533794207955939625}
+  m_GameObject: {fileID: 3955181349830548640}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 10b8d1a9ab676c942b75327806de6812, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  basePh: 7.5
-  baseDissolvedOxygen: 8.2
-  baseConductivity: 300
-  phVariation: 0.1
-  dissolvedOxygenVariation: 0.3
-  conductivityVariation: 20
+  basePh: 3
+  baseDissolvedOxygen: 2.8
+  baseConductivity: 2200
+  baseTemperature: 21.5
+  altitude: 2060
+  phVariation: 0.2
+  dissolvedOxygenVariation: 0.4
+  conductivityVariation: 150
+  temperatureVariation: 0.3

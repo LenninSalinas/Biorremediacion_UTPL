@@ -1,6 +1,6 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
---- !u!1 &8197911706380011141
+--- !u!1 &2196766079578430929
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -8,48 +8,48 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 4308853098410885559}
-  - component: {fileID: 551383343712185957}
-  - component: {fileID: 785772356917229017}
-  - component: {fileID: 1155383107145417138}
-  - component: {fileID: 3948548165739107615}
+  - component: {fileID: 6409246284281817017}
+  - component: {fileID: 5315671072324770449}
+  - component: {fileID: 8159375118457355265}
+  - component: {fileID: 4980557133329751091}
+  - component: {fileID: 3881657967093282388}
   m_Layer: 0
-  m_Name: Lugar1_Lago
+  m_Name: Lugar2_Aguas_Resi_Domes 1
   m_TagString: Water
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &4308853098410885559
+--- !u!4 &6409246284281817017
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8197911706380011141}
+  m_GameObject: {fileID: 2196766079578430929}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.022240935, y: 0.065877244, z: 0.010554802, w: 0.997524}
-  m_LocalPosition: {x: 60.1, y: 17.57, z: 83.5}
-  m_LocalScale: {x: 80, y: 12, z: 15}
+  m_LocalRotation: {x: -0.022901801, y: 0.529704, z: -0.07000012, w: 0.84497887}
+  m_LocalPosition: {x: 125.5, y: 22.2, z: 187.3}
+  m_LocalScale: {x: 5, y: 12, z: 40}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 2.463, y: 7.586, z: 1.376}
---- !u!33 &551383343712185957
+  m_LocalEulerAnglesHint: {x: 2.032, y: 64.02, z: -8.201}
+--- !u!33 &5315671072324770449
 MeshFilter:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8197911706380011141}
+  m_GameObject: {fileID: 2196766079578430929}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
---- !u!23 &785772356917229017
+--- !u!23 &8159375118457355265
 MeshRenderer:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8197911706380011141}
+  m_GameObject: {fileID: 2196766079578430929}
   m_Enabled: 0
   m_CastShadows: 1
   m_ReceiveShadows: 1
@@ -88,13 +88,13 @@ MeshRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!65 &1155383107145417138
+--- !u!65 &4980557133329751091
 BoxCollider:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8197911706380011141}
+  m_GameObject: {fileID: 2196766079578430929}
   m_Material: {fileID: 0}
   m_IncludeLayers:
     serializedVersion: 2
@@ -107,23 +107,26 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 0.8130898, y: 0.89506483, z: 1.9524832}
-  m_Center: {x: -0.041178513, y: 0.55042756, z: 0.28705317}
---- !u!114 &3948548165739107615
+  m_Size: {x: 1, y: 1.1284517, z: 1}
+  m_Center: {x: 0.0000000038575774, y: 0.06422547, z: 1.8220771e-10}
+--- !u!114 &3881657967093282388
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8197911706380011141}
+  m_GameObject: {fileID: 2196766079578430929}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 10b8d1a9ab676c942b75327806de6812, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  basePh: 7.5
-  baseDissolvedOxygen: 8.2
-  baseConductivity: 300
-  phVariation: 0.1
-  dissolvedOxygenVariation: 0.3
-  conductivityVariation: 20
+  basePh: 7.2
+  baseDissolvedOxygen: 1
+  baseConductivity: 950
+  baseTemperature: 16.3
+  altitude: 2060
+  phVariation: 0.3
+  dissolvedOxygenVariation: 0.5
+  conductivityVariation: 80
+  temperatureVariation: 0.3
