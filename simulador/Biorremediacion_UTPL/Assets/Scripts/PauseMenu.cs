@@ -25,6 +25,7 @@ public class PauseMenu : MonoBehaviour
         "<b>Espacio</b>  Saltar / subir a un borde\n" +
         "<b>Clic izquierdo</b>  Agarrar / soltar\n" +
         "<b>Clic derecho</b>  (usar solo cuando usas el agarrador) Acoplar / soltar la sonda\n" +
+        "<b>R</b>  Anotar en la libreta la lectura de la sonda\n" +
         "<b>E</b>  Etiquetar la botella que llevas / cambiar su zona\n" +
         "<b>I</b>  Información del objeto que se mira\n" +
         "<b>F</b>  Ficha de registro (dentro de una zona de muestreo)\n" +
@@ -37,6 +38,8 @@ public class PauseMenu : MonoBehaviour
     private Canvas canvas;
     private GameObject pauseWindow;
     private GameObject controlsWindow;
+    private GameObject finishWindow;
+    private TextMeshProUGUI finishText;
     private GameObject pointerLostNotice;
     private GameObject overlay;
 
@@ -46,6 +49,7 @@ public class PauseMenu : MonoBehaviour
         state.ModeChanged += OnModeChanged;
         Build();
         OnModeChanged(state.Mode);
+        ShowFinish(false);
     }
 
     private void OnDestroy()
@@ -57,6 +61,11 @@ public class PauseMenu : MonoBehaviour
     // Esc dentro de la pausa: si está abierto «Controles», vuelve a la pausa. Devuelve false si no había a dónde volver.
     public bool Back()
     {
+        if (finishWindow != null && finishWindow.activeSelf)
+        {
+            ShowFinish(false);
+            return true;
+        }
         if (controlsWindow == null || !controlsWindow.activeSelf) return false;
         ShowControls(false);
         return true;
@@ -73,12 +82,29 @@ public class PauseMenu : MonoBehaviour
         overlay.SetActive(paused || pointerLost);
         pointerLostNotice.SetActive(pointerLost);
         ShowControls(false);
+        ShowFinish(false);
     }
 
     private void ShowControls(bool show)
     {
         controlsWindow.SetActive(show);
         pauseWindow.SetActive(!show && state.Mode == GameMode.Paused);
+    }
+    private void ShowFinish(bool show)
+    {
+        if (show)
+        {
+            finishText.text = $"Muestras en la hielera: {SampleStorage.Count} de {WaterZone.CountAll() * SampleStorage.SamplesPerZone}\n" +
+                              "Si terminas, no podrás seguir esta partida.";
+        }
+        finishWindow.SetActive(show);
+        pauseWindow.SetActive(!show && state.Mode == GameMode.Paused);
+    }
+
+    private static void FinishGame()
+    {
+        // Aquí irán después el resumen de muestras y el envío de la ficha a la web
+        ReturnToMenu();
     }
 
     private static void ReturnToMenu()
@@ -104,12 +130,29 @@ public class PauseMenu : MonoBehaviour
 
         BuildPauseWindow(root);
         BuildControlsWindow(root);
+        BuildFinishWindow(root);
         BuildPointerLostNotice(root);
+    }
+    private void BuildFinishWindow(Transform root)
+    {
+        RectTransform window = CreateWindow("Terminar", root, new Vector2(800f, 490f));
+        finishWindow = window.gameObject;
+
+        TextMeshProUGUI title = MenuUI.CreateText("Titulo", window, "¿Terminar la partida?", 48f,
+                                                   TextAlignmentOptions.Center, FontStyles.Bold);
+        MenuUI.Place(title.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -30f), new Vector2(720f, 70f));
+
+        finishText = MenuUI.CreateText("Resumen", window, "", 30f, TextAlignmentOptions.Center);
+        MenuUI.Place(finishText.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -115f), new Vector2(720f, 110f));
+
+        AddButton(window, "Sí, terminar", ButtonColor, -250f, FinishGame);
+        AddButton(window, "Cancelar", SecondaryButtonColor, -350f, () => ShowFinish(false));
+        finishWindow.SetActive(false);
     }
 
     private void BuildPauseWindow(Transform root)
     {
-        RectTransform window = CreateWindow("Pausa", root, new Vector2(560f, 520f));
+        RectTransform window = CreateWindow("Pausa", root, new Vector2(560f, 630f));
         pauseWindow = window.gameObject;
 
         TextMeshProUGUI title = MenuUI.CreateText("Titulo", window, "Pausa", 56f,
@@ -118,12 +161,13 @@ public class PauseMenu : MonoBehaviour
 
         AddButton(window, "Reanudar", ButtonColor, -160f, () => state.Resume());
         AddButton(window, "Controles", SecondaryButtonColor, -270f, () => ShowControls(true));
-        AddButton(window, "Volver al menú", SecondaryButtonColor, -380f, ReturnToMenu);
+        AddButton(window, "Terminar", SecondaryButtonColor, -380f, () => ShowFinish(true));
+        AddButton(window, "Volver al menú", SecondaryButtonColor, -490f, ReturnToMenu);
     }
 
     private void BuildControlsWindow(Transform root)
     {
-        RectTransform window = CreateWindow("Controles", root, new Vector2(900f, 880f));
+        RectTransform window = CreateWindow("Controles", root, new Vector2(900f, 930f));
         controlsWindow = window.gameObject;
 
         TextMeshProUGUI title = MenuUI.CreateText("Titulo", window, "Controles", 48f,
@@ -132,9 +176,9 @@ public class PauseMenu : MonoBehaviour
 
         TextMeshProUGUI list = MenuUI.CreateText("Lista", window, ControlsText, 30f, TextAlignmentOptions.TopLeft);
         list.lineSpacing = 18f;
-        MenuUI.Place(list.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -120f), new Vector2(780f, 640f));
+        MenuUI.Place(list.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -120f), new Vector2(780f, 680f));
 
-        AddButton(window, "Volver", ButtonColor, -780f, () => ShowControls(false));
+        AddButton(window, "Volver", ButtonColor, -825f, () => ShowControls(false));
         controlsWindow.SetActive(false);
     }
 

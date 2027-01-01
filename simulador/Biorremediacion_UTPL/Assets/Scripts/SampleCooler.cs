@@ -2,8 +2,6 @@ using System.Collections;
 using TMPro;
 using UnityEngine;
 
-// Hielera donde se guardan las botellas. Va en el objeto raíz del prefab «Hielera», que necesita un collider.
-// Todas las hieleras muestran el mismo contenido (SampleStorage). LabSwitcher crea la copia que se lleva al laboratorio.
 [DisallowMultipleComponent]
 public class SampleCooler : MonoBehaviour
 {
@@ -27,7 +25,7 @@ public class SampleCooler : MonoBehaviour
     [SerializeField] private Vector3 carryOffset = new Vector3(0f, -0.95f, 1.2f);
     [Tooltip("Giro para que el frente mire al jugador, en las manos y sobre el mesón.")]
     [SerializeField] private Vector3 facingRotation = new Vector3(0f, 90f, 0f);
-
+    [SerializeField] private WaterZone zone;
     private Vector3 worldScale;
     private Collider[] colliders;
     private int zoneCount;
@@ -39,7 +37,14 @@ public class SampleCooler : MonoBehaviour
         zoneCount = WaterZone.CountAll();
         if (TryGetComponent(out Rigidbody body)) body.isKinematic = true;
     }
-
+    private string GetCountText()
+    {
+        if (zone == null)
+        {
+            return $"{SampleStorage.Count}/{zoneCount * SampleStorage.SamplesPerZone}";
+        }
+        return $"{SampleStorage.CountFrom(zone.DisplayName)}/{SampleStorage.SamplesPerZone}";
+    }
     private void OnEnable()
     {
         SampleStorage.Changed += RefreshScreen;
@@ -55,14 +60,16 @@ public class SampleCooler : MonoBehaviour
         SampleCooler copy = Instantiate(this);
         copy.worldScale = transform.lossyScale;
         copy.transform.localScale = copy.worldScale;
+        copy.zone = null;
+        copy.RefreshScreen();
         return copy;
     }
 
     // ───────────────────────── Guardar muestras ─────────────────────────
-
-    public static bool CanStore(BottleFill bottle) =>
-        bottle != null && bottle.isFilled && bottle.Label.HasLabel
-        && !SampleStorage.HasSampleFrom(bottle.Label.Record.Zone);
+    private bool IsFromMyZone(BottleFill bottle) => zone == null || bottle.Label.Record.Zone == zone.DisplayName;
+    public bool CanStore(BottleFill bottle) =>
+        bottle != null && bottle.isFilled && bottle.Label.HasLabel && IsFromMyZone(bottle)
+        && !SampleStorage.IsZoneFull(bottle.Label.Record.Zone);
 
     // La botella ya debe estar suelta. Desaparece: a partir de aquí la muestra son sus datos.
     public void Store(BottleFill bottle)
@@ -80,17 +87,18 @@ public class SampleCooler : MonoBehaviour
     // Texto de ayuda al mirar la hielera. bottle es la botella que se lleva en la mano, o null.
     public string GetHint(BottleFill bottle)
     {
-        string content = $"Hielera: {SampleStorage.Count}/{zoneCount} muestras";
+        string content = $"Hielera: {GetCountText()} muestras";
         if (bottle == null) return content;
         if (!bottle.Label.HasLabel) return $"{content}. Primero etiqueta la botella";
         if (!bottle.isFilled) return $"{content}. La botella está vacía";
+        if (!IsFromMyZone(bottle)) return $"{content}. Esta hielera es de {zone.DisplayName}";
         if (!CanStore(bottle)) return $"{content}. Ya hay una muestra de {bottle.Label.Record.Zone}";
         return $"{content}. Clic izquierdo: guardar {bottle.Label.Record.Code}";
     }
 
     private void RefreshScreen()
     {
-        if (screenText != null) screenText.text = $"4 °C\n{SampleStorage.Count}/{zoneCount}";
+        if (screenText != null) screenText.text = $"4 °C\n{GetCountText()}";
     }
 
     private IEnumerator OpenAndCloseLid()

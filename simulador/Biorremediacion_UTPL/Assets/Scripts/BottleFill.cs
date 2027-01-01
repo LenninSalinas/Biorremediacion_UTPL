@@ -35,7 +35,16 @@ public class BottleFill : MonoBehaviour
         // Si ya está llena, no volvemos a evaluar. Sin etiqueta no se llena: se rotula antes del muestreo.
         if (isFilled || !Label.HasLabel) return;
 
-        // Comprobamos si la botella está dentro de algún Collider en este instante
+        // El agua que se ve: el collider de la zona no llega a todas las orillas.
+        Vector3 bottleCenter = transform.TransformPoint(Label.LocalCenter);
+        foreach (WaterZone zona in WaterZone.All)
+        {
+            if (!zona.HasWaterAt(bottleCenter)) continue;
+            TryFill(zona);
+            return;
+        }
+
+        // Y el collider de la zona: en algunas, parte del agua es de otros objetos del escenario.
         Collider[] hitColliders = Physics.OverlapSphere(transform.position, 0.1f);
 
         foreach (var col in hitColliders)

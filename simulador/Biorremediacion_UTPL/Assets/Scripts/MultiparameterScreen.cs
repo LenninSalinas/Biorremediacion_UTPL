@@ -1,5 +1,4 @@
 using System;
-using System.Globalization;
 using TMPro;
 using UnityEngine;
 using UnityEngine.Serialization;
@@ -8,6 +7,7 @@ using UnityEngine.Serialization;
 public class MultiparameterScreen : MonoBehaviour
 {
     private const string EmptyValue = "--";
+    private const float LeftMargin = 70f;
 
     [Header("Interfaz")]
     [FormerlySerializedAs("textoPH")]
@@ -17,11 +17,33 @@ public class MultiparameterScreen : MonoBehaviour
     [FormerlySerializedAs("textoCond")]
     [SerializeField] private TextMeshProUGUI conductivityText;
 
-    private void Awake() => ClearAll();
+    [Tooltip("% de saturación de oxígeno. Si se deja vacío, se crea debajo de los demás.")]
+    [SerializeField] private TextMeshProUGUI saturationText;
+    [Tooltip("Temperatura del agua. Si se deja vacío, se crea debajo de los demás.")]
+    [SerializeField] private TextMeshProUGUI temperatureText;
 
-    public void ShowReading(ProbeType type, float value) => SetValue(type, FormatValue(type, value));
+    private void Awake()
+    {
+        if (ProbeReading.IncludesSaturationAndTemperature)
+        {
+            if (saturationText == null) saturationText = CreateLine("Texto_Saturacion", 1);
+            if (temperatureText == null) temperatureText = CreateLine("Texto_Temp", 2);
+        }
+        foreach (Measurement measurement in (Measurement[])Enum.GetValues(typeof(Measurement)))
+            KeepInOneLine(GetLine(measurement));
+        ClearAll();
+    }
 
-    public void ClearReading(ProbeType type) => SetValue(type, EmptyValue);
+    public void ShowReading(ProbeReading reading)
+    {
+        foreach (Measurement measurement in ProbeReading.GetMeasurements(reading.Type))
+            SetValue(measurement, GetText(measurement, reading[measurement]));
+    }
+
+    public void ClearReading(ProbeType type)
+    {
+        foreach (Measurement measurement in ProbeReading.GetMeasurements(type)) SetValue(measurement, EmptyValue);
+    }
 
     public void ClearAll()
     {
@@ -29,33 +51,54 @@ public class MultiparameterScreen : MonoBehaviour
             ClearReading(type);
     }
 
-    private void SetValue(ProbeType type, string value)
+    private void SetValue(Measurement measurement, string value)
     {
-        TextMeshProUGUI target = GetText(type);
-        if (target != null) target.text = $"{GetLabel(type)}: {value}";
+        TextMeshProUGUI target = GetLine(measurement);
+        if (target != null) target.text = $"{GetLabel(measurement)}: {value}";
     }
 
-    private TextMeshProUGUI GetText(ProbeType type) => type switch
+    // Alineadas a la izquierda y sin partirse: a la derecha de la pantalla hay sitio para la unidad.
+    private static void KeepInOneLine(TextMeshProUGUI line)
     {
-        ProbeType.Ph => phText,
-        ProbeType.DissolvedOxygen => dissolvedOxygenText,
-        ProbeType.Conductivity => conductivityText,
+        if (line == null) return;
+        line.textWrappingMode = TextWrappingModes.NoWrap;
+        line.alignment = TextAlignmentOptions.MidlineLeft;
+        line.margin = new Vector4(LeftMargin, 0f, 0f, 0f);
+    }
+
+    // Copia la última línea y la coloca más abajo, con la misma separación que tienen las demás.
+    private TextMeshProUGUI CreateLine(string lineName, int position)
+    {
+        if (dissolvedOxygenText == null || conductivityText == null) return null;
+
+        TextMeshProUGUI line = Instantiate(conductivityText, conductivityText.transform.parent);
+        line.name = lineName;
+        Vector2 last = conductivityText.rectTransform.anchoredPosition;
+        Vector2 step = last - dissolvedOxygenText.rectTransform.anchoredPosition;
+        line.rectTransform.anchoredPosition = last + step * position;
+        return line;
+    }
+
+    private TextMeshProUGUI GetLine(Measurement measurement) => measurement switch
+    {
+        Measurement.Ph => phText,
+        Measurement.DissolvedOxygen => dissolvedOxygenText,
+        Measurement.Conductivity => conductivityText,
+        Measurement.OxygenSaturation => saturationText,
+        Measurement.WaterTemperature => temperatureText,
         _ => null
     };
 
-    private static string GetLabel(ProbeType type) => type switch
+    private static string GetLabel(Measurement measurement) => measurement switch
     {
-        ProbeType.Ph => "pH",
-        ProbeType.DissolvedOxygen => "O2",
-        ProbeType.Conductivity => "Cond",
-        _ => type.ToString()
+        Measurement.Ph => "pH",
+        Measurement.DissolvedOxygen => "O2",
+        Measurement.Conductivity => "Cond",
+        Measurement.OxygenSaturation => "Sat",
+        Measurement.WaterTemperature => "Temp",
+        _ => measurement.ToString()
     };
 
-    private static string FormatValue(ProbeType type, float value) => type switch
-    {
-        ProbeType.Ph => value.ToString("F2", CultureInfo.InvariantCulture),
-        ProbeType.DissolvedOxygen => value.ToString("F2", CultureInfo.InvariantCulture) + " mg/L",
-        ProbeType.Conductivity => value.ToString("F0", CultureInfo.InvariantCulture) + " µS/cm",
-        _ => value.ToString(CultureInfo.InvariantCulture)
-    };
+    private static string GetText(Measurement measurement, float value) =>
+        $"{ProbeReading.Format(measurement, value)} {ProbeReading.GetUnit(measurement)}".TrimEnd();
 }

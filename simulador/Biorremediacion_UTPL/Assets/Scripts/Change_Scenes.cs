@@ -9,7 +9,7 @@ using UnityEngine.UI;
 // una sola vez, mostrando una pantalla de carga con el progreso.
 public class Change_Scenes : MonoBehaviour
 {
-    private const string TerrainScene = "DemoScene";
+    public const string TerrainScene = "DemoScene";
     public const string PlayerScene = "SampleScene";
 
     // Evita que varios clics seguidos inicien la carga más de una vez.
@@ -24,6 +24,7 @@ public class Change_Scenes : MonoBehaviour
         if (isLoading) return;
         isLoading = true;
         SampleStorage.Clear();   // partida nueva: hielera vacía
+        FieldNotebook.Clear();   // y libreta en blanco
 
         foreach (Button button in GetComponentsInChildren<Button>(true)) button.interactable = false;
 
@@ -70,7 +71,7 @@ public class Change_Scenes : MonoBehaviour
     private static float Progress(AsyncOperation operation) => Mathf.Clamp01(operation.progress / 0.9f);
 }
 
-// Botón de la esquina superior derecha (o tecla [L]) para ir del lugar de muestreo al laboratorio y volver.
+// Botón de la esquina superior derecha para la tecla L para ir del lugar de muestreo al laboratorio y volver.
 // Aparece solo al cargar el lugar de muestreo; no hay que colocar nada en las escenas.
 // El jugador es el mismo en los dos lugares: se traslada al laboratorio y al volver regresa a donde estaba.
 // El laboratorio se carga encima y el resto del muestreo queda desactivado, no descargado, para no perder el avance.
@@ -98,9 +99,9 @@ public class LabSwitcher : MonoBehaviour
 
     private readonly List<GameObject> hiddenObjects = new List<GameObject>();
     private Movement player;
-    private Vector3 samplingPosition;       // dónde estaba el jugador al salir del muestreo
+    private Vector3 samplingPosition;
     private Quaternion samplingRotation;
-    private Scene samplingScene;    // escena activa del muestreo: define su cielo y su luz ambiental
+    private Scene samplingScene;
     private Canvas canvas;
     private Button button;
     private TMPro.TextMeshProUGUI label;
@@ -118,7 +119,12 @@ public class LabSwitcher : MonoBehaviour
 
     private static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
-        if (scene.name == Change_Scenes.PlayerScene) new GameObject(nameof(LabSwitcher)).AddComponent<LabSwitcher>();
+        if (scene.name != Change_Scenes.PlayerScene) return;
+
+        // En la escena del jugador y no en la activa: si la activa fuera el laboratorio, se borraría con él al volver.
+        var switcher = new GameObject(nameof(LabSwitcher));
+        SceneManager.MoveGameObjectToScene(switcher, scene);
+        switcher.AddComponent<LabSwitcher>();
     }
 
     private void Awake()
@@ -141,6 +147,23 @@ public class LabSwitcher : MonoBehaviour
         requiresSamples = FindAnyObjectByType<SampleCooler>(FindObjectsInactive.Include) != null;
         SampleStorage.Changed += UpdateLabel;
         UpdateLabel();
+    }
+
+    // En el editor se puede pulsar Play con el laboratorio abierto junto al muestreo. Se descarga,
+    // para empezar igual que en el juego: solo el muestreo, y el laboratorio cuando se pulse [L].
+    private IEnumerator Start()
+    {
+        Scene lab = SceneManager.GetSceneByName(LabScene);
+        if (!lab.isLoaded) yield break;
+
+        isSwitching = true;
+        if (SceneManager.GetActiveScene() == lab)
+        {
+            Scene terrain = SceneManager.GetSceneByName(Change_Scenes.TerrainScene);
+            SceneManager.SetActiveScene(terrain.isLoaded ? terrain : gameObject.scene);
+        }
+        yield return SceneManager.UnloadSceneAsync(lab);
+        isSwitching = false;
     }
 
     private void OnDestroy() => SampleStorage.Changed -= UpdateLabel;

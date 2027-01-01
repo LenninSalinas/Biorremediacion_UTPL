@@ -31,14 +31,22 @@ public class PlayerInteractor : MonoBehaviour
     [Header("Información")]
     [SerializeField] private KeyCode infoKey = KeyCode.I;
 
+    [Header("Libreta de campo")]
+    [SerializeField] private KeyCode recordKey = KeyCode.R;
+
     [Header("Muestras")]
     [SerializeField] private KeyCode labelKey = KeyCode.E;
     [Tooltip("Altura mínima sobre el suelo del laboratorio para que una superficie cuente como mesón.")]
     [SerializeField, Min(0f)] private float minBenchHeight = 0.3f;
+    [Tooltip("Al rotular, la botella se acerca a la cámara: dónde queda la etiqueta (derecha, arriba, adelante), en metros.")]
+    [SerializeField] private Vector3 labelViewOffset = new Vector3(0f, -0.02f, 0.42f);
+    [Tooltip("Segundos que la botella se queda cerca para leer la etiqueta.")]
+    [SerializeField, Min(0f)] private float labelViewTime = 1.8f;
 
     private Interactable heldLeft;
     private Interactable heldRight;
     private TelescopicGrabber equippedGrabber;
+    private WaterProbe attachedProbe;
     private Interactable currentTarget;
     private GameObject objectUnderCrosshair;
     private bool hasLeftGlove;
@@ -46,6 +54,10 @@ public class PlayerInteractor : MonoBehaviour
     private int raycastMask;
 
     private BottleFill heldBottle;
+    private Vector3 bottleHoldPosition;      // pose de la botella en la mano, respecto a ella
+    private Quaternion bottleHoldRotation;
+    private float labelViewUntil;
+    private float labelViewBlend;            // 0 = en la mano, 1 = frente a la cámara
     private SampleCooler coolerUnderCrosshair;   // hielera del muestreo a la que se apunta
     private SampleCooler carriedCooler;          // hielera que se lleva en las manos en el laboratorio
     private bool inLab;
@@ -56,6 +68,10 @@ public class PlayerInteractor : MonoBehaviour
     private string shownInstruction;
 
     private bool HasBothGloves => hasLeftGlove && hasRightGlove;
+
+    // Solo se puede anotar lo que se está viendo: sonda en el agua y multiparámetro en la mano.
+    private bool IsMeasuring => attachedProbe != null && attachedProbe.CurrentZone != null
+        && TypeOf(heldLeft) == InteractableType.Multiparameter;
 
     private ProcedureStep CurrentStep => GrabSequence.GetCurrentStep(
         HasBothGloves,
@@ -98,7 +114,8 @@ public class PlayerInteractor : MonoBehaviour
         if (Input.GetKeyDown(infoKey) && TryOpenInfoPanel()) return;
 
         UpdateTarget();
-        if (Input.GetKeyDown(labelKey) && heldBottle != null && !heldBottle.isFilled) heldBottle.Label.LabelNextZone();
+        if (Input.GetKeyDown(labelKey) && heldBottle != null && !heldBottle.isFilled) LabelBottle();
+        if (Input.GetKeyDown(recordKey) && IsMeasuring) FieldNotebook.Record(attachedProbe);
         if (Input.GetMouseButtonDown(GrabButton)) OnGrabPressed();
         if (Input.GetMouseButtonDown(ProbeButton)) OnProbePressed();
     }
@@ -176,7 +193,7 @@ public class PlayerInteractor : MonoBehaviour
         // Mirando la hielera, el clic guarda la botella o no hace nada: así no se suelta por error.
         if (coolerUnderCrosshair != null && heldBottle != null)
         {
-            if (SampleCooler.CanStore(heldBottle)) StoreBottle();
+            if (coolerUnderCrosshair.CanStore(heldBottle)) StoreBottle();
             return;
         }
 
@@ -215,6 +232,7 @@ public class PlayerInteractor : MonoBehaviour
         {
             heldLeft = interactable;
             heldBottle = interactable.GetComponent<BottleFill>();
+            interactable.transform.GetLocalPositionAndRotation(out bottleHoldPosition, out bottleHoldRotation);
         }
         else
         {
@@ -235,6 +253,7 @@ public class PlayerInteractor : MonoBehaviour
         {
             equippedGrabber.ReleaseProbe();   // la sonda nunca se queda pegada a un agarrador soltado
             equippedGrabber = null;
+            attachedProbe = null;
         }
         heldRight.Release();
         heldRight = null;
@@ -242,9 +261,52 @@ public class PlayerInteractor : MonoBehaviour
 
     private void ReleaseLeft()
     {
+        if (labelViewBlend > 0f) ReturnBottleToHand();
         heldLeft.Release();
         heldLeft = null;
         heldBottle = null;
+    }
+
+    // ───────────────────────── Rotular la botella ─────────────────────────
+
+    private void LabelBottle()
+    {
+        heldBottle.Label.LabelNearestZone();
+        if (heldBottle.Label.HasLabel) labelViewUntil = Time.time + labelViewTime;
+    }
+
+    private void LateUpdate()
+    {
+        if (heldBottle == null) return;
+
+        float target = Time.time < labelViewUntil ? 1f : 0f;
+        if (labelViewBlend == 0f && target == 0f) return;
+
+        labelViewBlend = Mathf.MoveTowards(labelViewBlend, target, Time.deltaTime * 4f);
+        if (labelViewBlend == 0f)
+        {
+            ReturnBottleToHand();
+            return;
+        }
+
+        // La botella queda derecha frente a la cámara, con la etiqueta en labelViewOffset.
+        Transform bottle = heldBottle.transform;
+        Transform view = playerCamera.transform;
+        Vector3 handPosition = bottle.parent.TransformPoint(bottleHoldPosition);
+        Quaternion handRotation = bottle.parent.rotation * bottleHoldRotation;
+        Vector3 labelOffset = view.rotation * Vector3.Scale(heldBottle.Label.LocalCenter, bottle.lossyScale);
+        Vector3 closePosition = view.position + view.rotation * labelViewOffset - labelOffset;
+
+        float blend = Mathf.SmoothStep(0f, 1f, labelViewBlend);
+        bottle.SetPositionAndRotation(Vector3.Lerp(handPosition, closePosition, blend),
+                                      Quaternion.Slerp(handRotation, view.rotation, blend));
+    }
+
+    private void ReturnBottleToHand()
+    {
+        labelViewBlend = 0f;
+        labelViewUntil = 0f;
+        heldBottle.transform.SetLocalPositionAndRotation(bottleHoldPosition, bottleHoldRotation);
     }
 
     // ───────────────────────── Hielera y laboratorio ─────────────────────────
@@ -295,12 +357,14 @@ public class PlayerInteractor : MonoBehaviour
         if (equippedGrabber.HasProbe)
         {
             equippedGrabber.ReleaseProbe();
+            attachedProbe = null;
         }
         else if (currentTarget != null && currentTarget.Type == InteractableType.Probe)
         {
             Interactable probe = currentTarget;
             SetTarget(null);
             equippedGrabber.AttachProbe(probe);
+            attachedProbe = equippedGrabber.Probe;
         }
     }
 
@@ -376,7 +440,20 @@ public class PlayerInteractor : MonoBehaviour
         if (carriedCooler != null) return "Deja la hielera sobre un mesón (clic izquierdo)";
         if (inLab) return SampleStorage.IsDelivered ? "Muestras entregadas en el laboratorio" : string.Empty;
         if (heldBottle != null) return GetBottleInstruction();
+        if (IsMeasuring) return GetMeasuringInstruction();
         return GrabSequence.GetInstruction(CurrentStep, heldLeft != null);
+    }
+
+    private string GetMeasuringInstruction()
+    {
+        string zone = attachedProbe.CurrentZone.DisplayName;
+        int count = FieldNotebook.CountReadings(zone, attachedProbe.Type);
+
+        if (count >= FieldNotebook.ReadingsPerProbe)
+            return $"{zone}: esta sonda ya tiene sus {count} lecturas. Cambia de sonda o abre la ficha con [F]";
+        if (attachedProbe.IsRecorded)
+            return $"{zone}: lectura {count} anotada. Saca la sonda del agua y vuelve a sumergirla";
+        return $"{zone}: anota la lectura {count + 1} de {FieldNotebook.ReadingsPerProbe} en la libreta con [{recordKey}]";
     }
 
     private string GetBottleInstruction()
@@ -385,8 +462,8 @@ public class PlayerInteractor : MonoBehaviour
         if (!label.HasLabel) return $"Etiqueta la botella antes de tomar la muestra: [{labelKey}]";
         if (heldBottle.isFilled) return $"Muestra {label.Record.Code} tomada: guárdala en la hielera (clic izquierdo)";
         if (heldBottle.MismatchedZone != null)
-            return $"Esta agua es de {heldBottle.MismatchedZone.DisplayName}, pero la etiqueta dice {label.Record.Zone}: cámbiala con [{labelKey}]";
-        return $"Etiqueta {label.Record.Code}: sumerge la botella en {label.Record.Zone} ([{labelKey}] cambiar zona)";
+            return $"Esta agua es de {heldBottle.MismatchedZone.DisplayName}, pero la etiqueta dice {label.Record.Zone}: corrígela con [{labelKey}]";
+        return $"Etiqueta {label.Record.Code}: sumerge la botella en el agua de {label.Record.Zone}";
     }
 
     private void UpdateHint()

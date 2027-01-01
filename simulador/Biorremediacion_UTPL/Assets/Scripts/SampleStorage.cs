@@ -2,9 +2,11 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
+
 // Datos de una muestra: lo que se escribió en la etiqueta de la botella.
 public class SampleRecord
 {
+
     public readonly string Code;
     public readonly string Zone;
     public readonly DateTime LabeledAt;
@@ -21,6 +23,7 @@ public class SampleRecord
 // escena y todas las hieleras del muestreo comparten el mismo contenido.
 public static class SampleStorage
 {
+    public const int SamplesPerZone = 2;
     private static readonly List<SampleRecord> samples = new List<SampleRecord>();
 
     public static event Action Changed;
@@ -41,12 +44,13 @@ public static class SampleStorage
         Clear();
     }
 
-    public static bool HasSampleFrom(string zone) => samples.Exists(sample => sample.Zone == zone);
+    public static int CountFrom(string zone) => samples.FindAll(sample => sample.Zone == zone).Count;
+    public static bool IsZoneFull(string zone) => CountFrom(zone) >= SamplesPerZone;
 
     // Una muestra por zona. Devuelve false si ya había una de esa zona.
     public static bool Add(SampleRecord sample)
     {
-        if (sample == null || HasSampleFrom(sample.Zone)) return false;
+        if (sample == null || IsZoneFull(sample.Zone)) return false;
 
         samples.Add(sample);
         IsDelivered = false;   // hay una muestra nueva que llevar al laboratorio

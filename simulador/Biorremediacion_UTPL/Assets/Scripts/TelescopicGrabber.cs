@@ -21,6 +21,7 @@ public class TelescopicGrabber : MonoBehaviour
 
     public float ProbeReach => probeReach;
     public bool HasProbe => attachedProbe != null;
+    public WaterProbe Probe => attachedProbe != null ? attachedProbe.GetComponentInChildren<WaterProbe>() : null;
 
     public bool CanAttach(Interactable candidate) =>
         !HasProbe
