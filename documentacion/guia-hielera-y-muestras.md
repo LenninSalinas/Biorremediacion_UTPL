@@ -108,15 +108,29 @@ Abre `MenuPrincipal`, pulsa *Play* y luego *Empezar*.
 | 1 | Mirar el botón de arriba a la derecha | Dice «Laboratorio: sin muestras» y [L] no hace nada |
 | 2 | Ponerte los guantes y tomar una botella | Te pide etiquetarla con [E] |
 | 3 | Sumergir la botella **sin** etiqueta | No se llena |
-| 4 | Pulsar [E] | Aparecen código, zona, fecha y hora; si repites, cambia la zona |
-| 5 | Sumergirla con la zona equivocada | No se llena y avisa de qué zona es el agua |
-| 6 | Corregir la zona con [E] y sumergirla | Se llena |
+| 4 | Pulsar [E] | La botella se acerca a la cámara con una etiqueta blanca: código, zona, fecha y hora. Luego vuelve a la mano. La zona es siempre la más cercana |
+| 5 | Con la etiqueta de una zona, ir a otra y sumergir la botella | No se llena y avisa de qué zona es el agua |
+| 6 | Pulsar [E] ahí mismo | La etiqueta cambia a esa zona y la botella se llena |
 | 7 | Clic en la hielera con la botella en la mano | La tapa se abre y se cierra, la botella desaparece y marca 1/5 |
 | 8 | Intentar guardar otra de la misma zona | Avisa de que ya hay una y no la guarda |
 | 9 | Pulsar [L] | Llegas al laboratorio con la hielera en las manos |
 | 10 | Clic sobre un mesón | La hielera queda apoyada ahí |
 | 11 | Pulsar [L] dos veces (volver y regresar) | La hielera sigue en el mismo mesón |
 | 12 | Volver al menú y empezar otra partida | La hielera está vacía |
+
+### Probar la libreta de campo
+
+La propuesta pide medir cada parámetro dos veces. No hay que montar nada en Unity: las lecturas se anotan con [R] y se ven al lado de la ficha.
+
+| # | Qué hacer | Qué debe pasar |
+|---|---|---|
+| 1 | Con el multiparámetro en la mano, sumergir la sonda de oxígeno | La pantalla muestra O2, y arriba te pide anotar la lectura 1 con [R] |
+| 2 | Pulsar [R] dos veces seguidas | Solo se anota una y te pide sacar la sonda |
+| 3 | Sacar la sonda, volver a sumergirla y pulsar [R] | Se anota la lectura 2 y te dice que cambies de sonda |
+| 4 | Repetir con las sondas de pH y conductividad | Igual, con un valor cada una |
+| 5 | Pulsar [F] dentro de la zona | A la derecha de la ficha está la libreta con las dos lecturas y el promedio de pH, oxígeno y conductividad. Temperatura del agua, saturación y turbiedad dicen «No medida» |
+| 6 | Pulsar [F] en otra zona | La libreta de esa zona está vacía |
+| 7 | Volver al menú y empezar otra partida | Todas las libretas están vacías |
 
 ### Si algo falla
 
