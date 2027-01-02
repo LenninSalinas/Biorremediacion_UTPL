@@ -23,6 +23,15 @@ public class WaterProbe : MonoBehaviour
 
     public ProbeType Type => probeType;
 
+    // Zona cuya agua toca ahora la sonda, o null si está fuera del agua.
+    public WaterZone CurrentZone => currentZone;
+    public ProbeReading LastReading { get; private set; }
+
+    // true si la inmersión actual ya se anotó en la libreta. Sacar la sonda del agua lo pone en false.
+    public bool IsRecorded { get; private set; }
+
+    public void MarkRecorded() => IsRecorded = true;
+
     private void Awake()
     {
         if (screen == null)
@@ -66,11 +75,13 @@ public class WaterProbe : MonoBehaviour
     private void TakeSample()
     {
         timeUntilNextSample = sampleInterval;
-        if (screen != null) screen.ShowReading(probeType, currentZone.Sample(probeType));
+        LastReading = currentZone.Sample(probeType);
+        if (screen != null) screen.ShowReading(LastReading);
     }
 
     private void ClearReading()
     {
+        IsRecorded = false;
         if (screen != null) screen.ClearReading(probeType);
     }
 

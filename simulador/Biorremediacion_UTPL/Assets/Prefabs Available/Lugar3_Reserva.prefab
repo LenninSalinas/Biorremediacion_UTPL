@@ -1,6 +1,6 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
---- !u!1 &7972323674950776716
+--- !u!1 &2595417251079173404
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -8,11 +8,11 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 5419171751862612288}
-  - component: {fileID: 8925502196513199317}
-  - component: {fileID: 3775510955625703624}
-  - component: {fileID: 9107904764861194693}
-  - component: {fileID: 2567418625521982775}
+  - component: {fileID: 7412060917390454070}
+  - component: {fileID: 3470639747734938938}
+  - component: {fileID: 6502069230435077992}
+  - component: {fileID: 6943608051991900664}
+  - component: {fileID: 240656095656041404}
   m_Layer: 0
   m_Name: Lugar3_Reserva
   m_TagString: Water
@@ -20,36 +20,36 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &5419171751862612288
+--- !u!4 &7412060917390454070
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7972323674950776716}
+  m_GameObject: {fileID: 2595417251079173404}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.022240935, y: 0.065877244, z: 0.010554802, w: 0.997524}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 50.8, y: 47.2, z: 18.6}
   m_LocalScale: {x: 80, y: 12, z: 28.130999}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 2.463, y: 7.586, z: 1.376}
---- !u!33 &8925502196513199317
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!33 &3470639747734938938
 MeshFilter:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7972323674950776716}
+  m_GameObject: {fileID: 2595417251079173404}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
---- !u!23 &3775510955625703624
+--- !u!23 &6502069230435077992
 MeshRenderer:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7972323674950776716}
+  m_GameObject: {fileID: 2595417251079173404}
   m_Enabled: 0
   m_CastShadows: 1
   m_ReceiveShadows: 1
@@ -88,13 +88,13 @@ MeshRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!65 &9107904764861194693
+--- !u!65 &6943608051991900664
 BoxCollider:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7972323674950776716}
+  m_GameObject: {fileID: 2595417251079173404}
   m_Material: {fileID: 0}
   m_IncludeLayers:
     serializedVersion: 2
@@ -107,23 +107,26 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 0.49319634, y: 0.8795328, z: 1.4541452}
-  m_Center: {x: 0.08137232, y: 0.5426535, z: 0.037884712}
---- !u!114 &2567418625521982775
+  m_Size: {x: 0.5607324, y: 1.0069288, z: 1.5306115}
+  m_Center: {x: 0.04760435, y: 0.60633695, z: 0.07611794}
+--- !u!114 &240656095656041404
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7972323674950776716}
+  m_GameObject: {fileID: 2595417251079173404}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 10b8d1a9ab676c942b75327806de6812, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  basePh: 7.5
-  baseDissolvedOxygen: 8.2
-  baseConductivity: 300
-  phVariation: 0.1
+  basePh: 7
+  baseDissolvedOxygen: 8
+  baseConductivity: 80
+  baseTemperature: 12
+  altitude: 2060
+  phVariation: 0.2
   dissolvedOxygenVariation: 0.3
-  conductivityVariation: 20
+  conductivityVariation: 10
+  temperatureVariation: 0.3

@@ -155,7 +155,7 @@
                     <ui:TextField name="param-saturacion-od-field" class="table-input-cell param-cell" />
                     <ui:TextField name="param-ph-field" class="table-input-cell param-cell" />
                     <ui:TextField name="param-conductividad-field" class="table-input-cell param-cell" />
-                    <ui:TextField name="param-turbiedad-field" class="table-input-cell param-cell" />
+                    <ui:TextField name="param-turbiedad-field" value="No medida" readonly="true" class="table-input-cell param-cell" />
                 </ui:VisualElement>
             </ui:VisualElement>
 

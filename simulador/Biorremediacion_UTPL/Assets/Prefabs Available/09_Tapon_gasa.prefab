@@ -1,0 +1,106 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1001 &3361865353528763545
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: -8679921383154817045, guid: 487a9a4db69346c43861ff636bcc9f6f, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -0.05
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 487a9a4db69346c43861ff636bcc9f6f, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 1.226
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 487a9a4db69346c43861ff636bcc9f6f, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 8.389446
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 487a9a4db69346c43861ff636bcc9f6f, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 487a9a4db69346c43861ff636bcc9f6f, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 487a9a4db69346c43861ff636bcc9f6f, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 487a9a4db69346c43861ff636bcc9f6f, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 487a9a4db69346c43861ff636bcc9f6f, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 487a9a4db69346c43861ff636bcc9f6f, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 487a9a4db69346c43861ff636bcc9f6f, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 487a9a4db69346c43861ff636bcc9f6f, type: 3}
+      propertyPath: m_Name
+      value: 09_Tapon_gasa
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 487a9a4db69346c43861ff636bcc9f6f, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7401795444577974932}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 487a9a4db69346c43861ff636bcc9f6f, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: -6123134855082602207}
+  m_SourcePrefab: {fileID: 100100000, guid: 487a9a4db69346c43861ff636bcc9f6f, type: 3}
+--- !u!1 &2478905502827502024 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 487a9a4db69346c43861ff636bcc9f6f, type: 3}
+  m_PrefabInstance: {fileID: 3361865353528763545}
+  m_PrefabAsset: {fileID: 0}
+--- !u!65 &7401795444577974932
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2478905502827502024}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.043999996, y: 0.059999987, z: 0.04399999}
+  m_Center: {x: 0, y: 0.029999992, z: -0.000000007450581}
+--- !u!114 &-6123134855082602207
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2478905502827502024}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0f498fe628446224eb0fdfe9becd7326, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  displayName: "Tap\xF3n de gasa"
+  size: 4.4cm x 6cm
+  specifications: "Tapa el matraz durante la agitaci\xF3n."

@@ -10,11 +10,14 @@ public class FormularioUIToolkitController : MonoBehaviour
     [Header("Configuración de Teclas")]
     [SerializeField] private KeyCode teclaAbrir = KeyCode.F;
 
+    private const float AnchoFicha = 924f;   // 900 del documento más la barra de desplazamiento
+
     private VisualElement root;
     private ScrollView docScrollView;
     private TextField primerCampoInput;
     private Label promptFLabel;
     private Label promptEscLabel;
+    private NotebookPanel libreta;
     private WaterZone zonaActual;
     private bool estaEnZona = false;
     private bool formularioAbierto = false;
@@ -38,6 +41,28 @@ public class FormularioUIToolkitController : MonoBehaviour
             root.pickingMode = PickingMode.Ignore;
             root.style.justifyContent = Justify.Center;
             root.style.alignItems = Align.Center;
+
+            // La libreta va a la derecha de la ficha; las pistas [F] y [Esc] no ocupan sitio (posición absoluta).
+            root.style.flexDirection = FlexDirection.Row;
+            if (docScrollView != null)
+            {
+                docScrollView.style.alignSelf = Align.Stretch;
+                docScrollView.style.width = AnchoFicha;
+                docScrollView.style.flexGrow = 0;
+                docScrollView.style.flexShrink = 1;   // en ventanas estrechas se encoge la ficha, no la libreta
+            }
+            libreta = root.Q<NotebookPanel>();
+            if (libreta == null)
+            {
+                libreta = new NotebookPanel();
+                root.Add(libreta);
+            }
+
+            if (!ProbeReading.IncludesSaturationAndTemperature)
+            {
+                MarcarNoMedido("param-temp-agua-field");
+                MarcarNoMedido("param-saturacion-od-field");
+            }
 
             promptFLabel = root.Q<Label>("prompt-f");
             if (promptFLabel == null)
@@ -103,6 +128,12 @@ public class FormularioUIToolkitController : MonoBehaviour
             docScrollView.scrollOffset = Vector2.zero;
         }
 
+        if (libreta != null && zonaActual != null)
+        {
+            libreta.Show(zonaActual.DisplayName);
+            libreta.style.display = DisplayStyle.Flex;
+        }
+
         if (promptFLabel != null) promptFLabel.style.display = DisplayStyle.None;
         if (promptEscLabel != null) promptEscLabel.style.display = DisplayStyle.Flex;
 
@@ -134,12 +165,22 @@ public class FormularioUIToolkitController : MonoBehaviour
     private void OcultarFormulario()
     {
         if (docScrollView != null) docScrollView.style.display = DisplayStyle.None;
+        if (libreta != null) libreta.style.display = DisplayStyle.None;
         if (promptEscLabel != null) promptEscLabel.style.display = DisplayStyle.None;
 
         if (!estaEnZona)
         {
             if (root != null) root.style.display = DisplayStyle.None;
         }
+    }
+
+    // Casillas de la ficha oficial que esta práctica no usa. Turbiedad ya viene así en RegistroMuestra.uxml.
+    private void MarcarNoMedido(string nombreCampo)
+    {
+        TextField campo = root.Q<TextField>(nombreCampo);
+        if (campo == null) return;
+        campo.SetValueWithoutNotify("No medida");
+        campo.isReadOnly = true;
     }
 
     private Label CrearEtiquetaPista(string texto, string nombre)

@@ -1,0 +1,107 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1001 &2974827290299414854
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: -8679921383154817045, guid: 412dc4817af59b442a459196f9a6a04e, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -1.764985
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 412dc4817af59b442a459196f9a6a04e, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 1.163
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 412dc4817af59b442a459196f9a6a04e, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 7.556
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 412dc4817af59b442a459196f9a6a04e, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 412dc4817af59b442a459196f9a6a04e, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 412dc4817af59b442a459196f9a6a04e, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 412dc4817af59b442a459196f9a6a04e, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 412dc4817af59b442a459196f9a6a04e, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 412dc4817af59b442a459196f9a6a04e, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 412dc4817af59b442a459196f9a6a04e, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 412dc4817af59b442a459196f9a6a04e, type: 3}
+      propertyPath: m_Name
+      value: 06_Frasco_cobre
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 412dc4817af59b442a459196f9a6a04e, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 768574469798654410}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 412dc4817af59b442a459196f9a6a04e, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 5804646445197170261}
+  m_SourcePrefab: {fileID: 100100000, guid: 412dc4817af59b442a459196f9a6a04e, type: 3}
+--- !u!1 &2704935464105804823 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 412dc4817af59b442a459196f9a6a04e, type: 3}
+  m_PrefabInstance: {fileID: 2974827290299414854}
+  m_PrefabAsset: {fileID: 0}
+--- !u!65 &768574469798654410
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2704935464105804823}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.05, y: 0.11, z: 0.05064948}
+  m_Center: {x: 0, y: 0.054999996, z: 0.0003247317}
+--- !u!114 &5804646445197170261
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2704935464105804823}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0f498fe628446224eb0fdfe9becd7326, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  displayName: "Soluci\xF3n est\xE1ndar de cobre"
+  size: 5cm x 11cm
+  specifications: "Contiene 1000 ppm de cobre. De aqu\xED se preparan las soluciones
+    de 5, 10 y 15 ppm"
